@@ -155,11 +155,18 @@
       #E7DDC8;
     border-bottom: 1px solid var(--line);
     aspect-ratio: 16 / 9;
+    position: relative;
+    overflow: hidden;
+  }
+  .preview-canvas {
+    width: 100%; height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .preview svg { width: 100%; height: 100%; display: block; }
+  .preview svg { width: 100%; height: 100%; display: block; touch-action: none; }
+  .preview.zoomed .preview-canvas { cursor: grab; }
+  .preview.dragging .preview-canvas { cursor: grabbing; }
   .preview .empty {
     font-family: 'Geist Mono', monospace;
     font-size: 12px;
@@ -167,10 +174,34 @@
     letter-spacing: 0.04em;
   }
 
+  .zoom-ctl {
+    position: absolute;
+    top: 10px; right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 2;
+  }
+  .zoom-ctl button {
+    width: 32px; height: 32px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .zoom-ctl button:hover { border-color: var(--ink); }
+  .zoom-ctl button:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+  .zoom-ctl button.fit { font-size: 9.5px; letter-spacing: 0.08em; }
+
   /* stats grid */
   .stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
   .stat {
     padding: 16px 14px;
@@ -193,10 +224,10 @@
     margin-top: 7px;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 560px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
-    .stat:nth-child(2) { border-right: none; }
-    .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--line); }
+    .stat:nth-child(even) { border-right: none; }
+    .stat:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
   }
 
   /* trimmer */
@@ -273,10 +304,27 @@
     font-family: 'Geist Mono', monospace;
     font-size: 11.5px;
     color: var(--ink);
-    min-width: 9ch;
+    min-width: 13ch;
     text-align: right;
     font-variant-numeric: tabular-nums;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
   }
+  .trim-time {
+    font-size: 10px;
+    color: var(--ink-soft);
+    min-height: 12px;
+  }
+  .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  .dot-start { background: var(--contour); }
+  .dot-end { background: var(--ink); }
 
   .trim-note {
     margin-top: 12px;
@@ -394,12 +442,20 @@
   <div class="result" id="result">
     <div class="filename"><span>Loaded</span><b id="srcName">file.gpx</b></div>
     <div class="panel">
-      <div class="preview" id="preview"><span class="empty">No coordinates to plot</span></div>
+      <div class="preview" id="preview">
+        <div class="preview-canvas" id="previewCanvas"><span class="empty">No coordinates to plot</span></div>
+        <div class="zoom-ctl">
+          <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="zoomOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button id="zoomFit" class="fit" aria-label="Fit to view" title="Fit to view">FIT</button>
+        </div>
+      </div>
       <div class="stats">
         <div class="stat"><div class="v" id="sWpt">0</div><div class="l">Waypoints</div></div>
         <div class="stat"><div class="v" id="sTrk">0</div><div class="l">Tracks</div></div>
         <div class="stat"><div class="v" id="sRte">0</div><div class="l">Routes</div></div>
         <div class="stat"><div class="v" id="sDist">0</div><div class="l">Distance</div></div>
+        <div class="stat"><div class="v" id="sTime">&ndash;</div><div class="l">Duration</div></div>
       </div>
       <div class="trimmer" id="trimmer">
         <div class="trim-head">
@@ -410,12 +466,18 @@
         <div class="trim-row">
           <label for="trimStart">Start</label>
           <input type="range" id="trimStart" min="0" max="0" value="0" step="1">
-          <span class="trim-val" id="trimStartVal">pt 1</span>
+          <span class="trim-val">
+            <span><i class="dot dot-start" aria-hidden="true"></i><span id="trimStartVal">pt 1</span></span>
+            <span class="trim-time" id="trimStartTime"></span>
+          </span>
         </div>
         <div class="trim-row">
           <label for="trimEnd">End</label>
           <input type="range" id="trimEnd" min="0" max="0" value="0" step="1">
-          <span class="trim-val" id="trimEndVal">pt 1</span>
+          <span class="trim-val">
+            <span><i class="dot dot-end" aria-hidden="true"></i><span id="trimEndVal">pt 1</span></span>
+            <span class="trim-time" id="trimEndTime"></span>
+          </span>
         </div>
         <div class="trim-note" id="trimNote"></div>
       </div>
@@ -448,6 +510,7 @@
   var errEl    = document.getElementById('err');
   var resultEl = document.getElementById('result');
   var previewEl= document.getElementById('preview');
+  var canvasEl = document.getElementById('previewCanvas');
   var srcNameEl= document.getElementById('srcName');
   var dlBtn    = document.getElementById('download');
   var dlGpxBtn = document.getElementById('downloadGpx');
@@ -461,10 +524,16 @@
   var trimEndVal  = document.getElementById('trimEndVal');
   var trimNoteEl  = document.getElementById('trimNote');
   var trimResetBtn= document.getElementById('trimReset');
+  var trimStartTime = document.getElementById('trimStartTime');
+  var trimEndTime   = document.getElementById('trimEndTime');
 
   var origModel = null;
   var trims = [];          // per line: { start, end } kept range, inclusive
   var lastName = 'converted';
+
+  // map view state; null = fit everything. Units are SVG user units (640x360).
+  var VW = 640, VH = 360;
+  var view = null;         // { z, cx, cy }
 
   // ---- helpers ----------------------------------------------------------
 
@@ -744,6 +813,35 @@
     return { v: km < 100 ? km.toFixed(1) : Math.round(km).toString(), u: 'km · WGS84' };
   }
 
+  function fmtTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+      ' · ' + d.toLocaleTimeString(undefined, { hour12: false });
+  }
+
+  // summed first-to-last point duration of every line that carries timestamps
+  function totalDuration(model) {
+    var ms = 0, any = false;
+    model.tracks.concat(model.routes).forEach(function (ln) {
+      if (ln.points.length < 2) return;
+      var a = Date.parse(ln.points[0].time || '');
+      var b = Date.parse(ln.points[ln.points.length - 1].time || '');
+      if (isFinite(a) && isFinite(b) && b > a) { ms += b - a; any = true; }
+    });
+    return any ? ms : null;
+  }
+
+  function fmtDur(ms) {
+    if (ms == null) return '–';
+    var s = Math.round(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if (h) return h + 'h ' + (m < 10 ? '0' : '') + m + 'm';
+    if (m) return m + 'm ' + (s % 60 < 10 ? '0' : '') + (s % 60) + 's';
+    return s + 's';
+  }
+
   function drawPreview(model, kept) {
     // bbox always spans the ORIGINAL data so the frame stays put while trimming
     var lines = model.tracks.concat(model.routes);
@@ -754,7 +852,7 @@
     var bboxPts = allPts.concat(wpts);
 
     if (!bboxPts.length) {
-      previewEl.innerHTML = '<span class="empty">No coordinates to plot</span>';
+      canvasEl.innerHTML = '<span class="empty">No coordinates to plot</span>';
       return;
     }
 
@@ -766,7 +864,7 @@
       if (p.lon > maxLon) maxLon = p.lon;
     });
 
-    var W = 640, H = 360, pad = 28;
+    var W = VW, H = VH, pad = 28;
     var spanLat = (maxLat - minLat) || 0.0001;
     var spanLon = (maxLon - minLon) || 0.0001;
     // correct for longitude compression by latitude so the track isn't distorted
@@ -789,33 +887,84 @@
       }).join(' ');
     }
 
+    // markers carry base sizes in data attrs so applyView can keep them a
+    // constant screen size at any zoom
+    function dot(p, r, fill, sw, strokeColor) {
+      return '<circle cx="' + px(p).toFixed(1) + '" cy="' + py(p).toFixed(1) +
+        '" r="' + r + '" data-r="' + r + '" fill="' + fill + '"' +
+        (sw ? ' stroke="' + (strokeColor || '#E7DDC8') + '" stroke-width="' + sw + '" data-sw="' + sw + '"' : '') + '/>';
+    }
+
     // full original lines, faint + dashed: the part being trimmed away shows through
     lines.forEach(function (ln) {
       if (ln.points.length < 2) return;
-      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.4" stroke-linejoin="round" stroke-linecap="round"/>';
+      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
     });
 
     // kept portion, solid
     keptLines.forEach(function (ln) {
       if (ln.points.length < 2) return;
-      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--blaze)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--blaze)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
     });
+
+    // individual points of the line selected in the trim tool, so you can see
+    // exactly where a cut lands when zoomed in
+    var selIdx = parseInt(trimLineEl.value, 10) || 0;
+    var sel = keptLines[selIdx];
+    if (sel && sel.points.length > 2 && sel.points.length <= 8000) {
+      sel.points.slice(1, -1).forEach(function (p) {
+        svg += dot(p, 1.7, '#E7DDC8', 0.9, 'var(--blaze)');
+      });
+    }
 
     // start / end dots on the kept portion
     keptLines.forEach(function (ln) {
       if (!ln.points.length) return;
-      var s = ln.points[0], e = ln.points[ln.points.length - 1];
-      svg += '<circle cx="' + px(s).toFixed(1) + '" cy="' + py(s).toFixed(1) + '" r="4" fill="var(--contour)" stroke="#E7DDC8" stroke-width="1.5"/>';
-      svg += '<circle cx="' + px(e).toFixed(1) + '" cy="' + py(e).toFixed(1) + '" r="4" fill="var(--ink)" stroke="#E7DDC8" stroke-width="1.5"/>';
+      svg += dot(ln.points[0], 4, 'var(--contour)', 1.5);
+      svg += dot(ln.points[ln.points.length - 1], 4, 'var(--ink)', 1.5);
     });
 
     // waypoints
     wpts.forEach(function (p) {
-      svg += '<circle cx="' + px(p).toFixed(1) + '" cy="' + py(p).toFixed(1) + '" r="3.2" fill="var(--blaze)" stroke="#E7DDC8" stroke-width="1.5"/>';
+      svg += dot(p, 3.2, 'var(--blaze)', 1.5);
     });
 
     svg += '</svg>';
-    previewEl.innerHTML = svg;
+    canvasEl.innerHTML = svg;
+    applyView();
+  }
+
+  // ---- zoom / pan --------------------------------------------------------
+
+  function applyView() {
+    var svg = canvasEl.querySelector('svg');
+    if (!svg) return;
+    var z = view ? view.z : 1;
+    var x = view ? view.cx - VW / 2 / z : 0;
+    var y = view ? view.cy - VH / 2 / z : 0;
+    svg.setAttribute('viewBox', x + ' ' + y + ' ' + VW / z + ' ' + VH / z);
+    var circles = svg.querySelectorAll('circle');
+    for (var i = 0; i < circles.length; i++) {
+      var c = circles[i];
+      c.setAttribute('r', parseFloat(c.getAttribute('data-r')) / z);
+      if (c.hasAttribute('data-sw')) {
+        c.setAttribute('stroke-width', parseFloat(c.getAttribute('data-sw')) / z);
+      }
+    }
+    previewEl.classList.toggle('zoomed', z > 1);
+  }
+
+  function zoomBy(factor, anchor) {
+    // anchor: {fx, fy} fractions of the viewport the zoom centres on (default middle)
+    var cur = view || { z: 1, cx: VW / 2, cy: VH / 2 };
+    var z2 = Math.min(400, Math.max(1, cur.z * factor));
+    if (z2 === 1) { view = null; applyView(); return; }
+    var fx = anchor ? anchor.fx : 0.5, fy = anchor ? anchor.fy : 0.5;
+    // user-space point under the anchor stays put through the zoom
+    var ux = cur.cx + (fx - 0.5) * VW / cur.z;
+    var uy = cur.cy + (fy - 0.5) * VH / cur.z;
+    view = { z: z2, cx: ux + (0.5 - fx) * VW / z2, cy: uy + (0.5 - fy) * VH / z2 };
+    applyView();
   }
 
   // ---- flow -------------------------------------------------------------
@@ -847,6 +996,7 @@
 
         lastName = file.name.replace(/\.gpx$/i, '') || 'converted';
         origModel = model;
+        view = null;
         trims = getLines(model).map(function (ln) {
           return { start: 0, end: ln.feat.points.length - 1 };
         });
@@ -901,6 +1051,9 @@
     trimEndEl.value = t.end;
     trimStartVal.textContent = 'pt ' + fmtPts(t.start + 1);
     trimEndVal.textContent = 'pt ' + fmtPts(t.end + 1);
+    var pts = selectedLine().feat.points;
+    trimStartTime.textContent = fmtTime(pts[t.start].time);
+    trimEndTime.textContent = fmtTime(pts[t.end].time);
   }
 
   function onTrimInput(which) {
@@ -923,6 +1076,7 @@
     var dist = fmtDist(totalDistance(tm));
     document.getElementById('sDist').textContent = dist.v;
     document.getElementById('unit').textContent = dist.u;
+    document.getElementById('sTime').textContent = fmtDur(totalDuration(tm));
     drawPreview(origModel, tm);
 
     if (isTrimmed()) {
@@ -975,6 +1129,7 @@
   function reset() {
     origModel = null;
     trims = [];
+    view = null;
     fileEl.value = '';
     resultEl.classList.remove('show');
     clearError();
@@ -1016,10 +1171,51 @@
   dlGpxBtn.addEventListener('click', downloadGpx);
   resetBtn.addEventListener('click', reset);
 
-  trimLineEl.addEventListener('change', syncSliders);
+  trimLineEl.addEventListener('change', function () { syncSliders(); refresh(); });
   trimStartEl.addEventListener('input', function () { onTrimInput('start'); });
   trimEndEl.addEventListener('input', function () { onTrimInput('end'); });
   trimResetBtn.addEventListener('click', resetTrims);
+
+  // zoom buttons
+  document.getElementById('zoomIn').addEventListener('click', function () { zoomBy(1.6); });
+  document.getElementById('zoomOut').addEventListener('click', function () { zoomBy(1 / 1.6); });
+  document.getElementById('zoomFit').addEventListener('click', function () { view = null; applyView(); });
+  // don't let a click on the buttons start a map drag
+  document.querySelector('.zoom-ctl').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+
+  // wheel zoom, anchored on the cursor
+  previewEl.addEventListener('wheel', function (e) {
+    if (!canvasEl.querySelector('svg')) return;
+    e.preventDefault();
+    var rect = canvasEl.getBoundingClientRect();
+    zoomBy(e.deltaY < 0 ? 1.25 : 0.8, {
+      fx: (e.clientX - rect.left) / rect.width,
+      fy: (e.clientY - rect.top) / rect.height
+    });
+  }, { passive: false });
+
+  // drag to pan when zoomed
+  var panning = false, panX = 0, panY = 0;
+  previewEl.addEventListener('pointerdown', function (e) {
+    if (!view) return;
+    panning = true; panX = e.clientX; panY = e.clientY;
+    previewEl.classList.add('dragging');
+    if (previewEl.setPointerCapture) previewEl.setPointerCapture(e.pointerId);
+  });
+  previewEl.addEventListener('pointermove', function (e) {
+    if (!panning || !view) return;
+    var rect = canvasEl.getBoundingClientRect();
+    view.cx -= (e.clientX - panX) * (VW / view.z) / rect.width;
+    view.cy -= (e.clientY - panY) * (VH / view.z) / rect.height;
+    panX = e.clientX; panY = e.clientY;
+    applyView();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    previewEl.addEventListener(ev, function () {
+      panning = false;
+      previewEl.classList.remove('dragging');
+    });
+  });
 })();
 </script>
 </body>
