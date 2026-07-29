@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPXkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ECE4D4;
+    --paper-deep: #E3D9C5;
+    --ink: #1F241D;
+    --ink-soft: #58604E;
+    --blaze: #DD4E22;
+    --contour: #6E7E47;
+    --contour-soft: #93A06A;
+    --line: rgba(31, 36, 29, 0.12);
+    --line-strong: rgba(31, 36, 29, 0.28);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Geist', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: clamp(20px, 5vw, 56px) clamp(16px, 5vw, 40px) 48px;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  /* ---- Header ---- */
+  header { margin-bottom: clamp(24px, 5vw, 40px); }
+
+  .eyebrow {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px; height: 1px;
+    background: var(--line-strong);
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(40px, 9vw, 68px);
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+  }
+  h1 .arrow {
+    color: var(--blaze);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* ---- Drop zone ---- */
+  .drop {
+    position: relative;
+    border: 1.5px solid var(--line-strong);
+    background: var(--paper-deep);
+    border-radius: 4px;
+    padding: clamp(32px, 7vw, 56px) 28px;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .drop:hover { border-color: var(--contour); }
+  .drop.drag {
+    border-color: var(--blaze);
+    border-style: solid;
+    background: #E8DEC8;
+  }
+  .drop:focus-visible {
+    outline: 2px solid var(--blaze);
+    outline-offset: 3px;
+  }
+
+  /* contour-line signature texture behind drop zone */
+  .contours {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .drop-inner { position: relative; z-index: 1; }
+
+  .pin {
+    width: 38px; height: 38px;
+    margin: 0 auto 18px;
+    color: var(--blaze);
+  }
+
+  .drop-title {
+    font-family: 'Fraunces', serif;
+    font-size: 21px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .drop-hint { color: var(--ink-soft); font-size: 14px; }
+  .drop-hint b { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+  input[type="file"] { display: none; }
+
+  /* ---- Result ---- */
+  .result { margin-top: 28px; display: none; }
+  .result.show { display: block; animation: rise 0.4s ease both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .filename {
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filename b { color: var(--ink); font-weight: 500; }
+
+  .panel {
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  /* track preview */
+  .preview {
+    background:
+      linear-gradient(rgba(31,36,29,0.04) 1px, transparent 1px) 0 0 / 100% 22px,
+      linear-gradient(90deg, rgba(31,36,29,0.04) 1px, transparent 1px) 0 0 / 22px 100%,
+      #E7DDC8;
+    border-bottom: 1px solid var(--line);
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .preview svg { width: 100%; height: 100%; display: block; }
+  .preview .empty {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+
+  /* stats grid */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stat {
+    padding: 16px 14px;
+    border-right: 1px solid var(--line);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .v {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .stat .l {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    margin-top: 7px;
+  }
+
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: none; }
+    .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--line); }
+  }
+
+  /* trimmer */
+  .trimmer {
+    display: none;
+    border-top: 1px solid var(--line);
+    padding: 16px 14px 18px;
+  }
+  .trimmer.show { display: block; }
+
+  .trim-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .trim-title {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+  #trimLine {
+    flex: 1;
+    min-width: 0;
+    font-family: 'Geist Mono', monospace;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 6px 8px;
+  }
+  #trimLine:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+
+  button.trim-reset {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  button.trim-reset:hover { border-color: var(--ink); color: var(--ink); }
+  button.trim-reset:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+
+  .trim-row {
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .trim-row label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+  .trim-row input[type="range"] {
+    display: block;
+    width: 100%;
+    accent-color: var(--blaze);
+  }
+  .trim-val {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink);
+    min-width: 9ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trim-note {
+    margin-top: 12px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    letter-spacing: 0.03em;
+  }
+  .trim-note b { color: var(--blaze); font-weight: 500; }
+
+  /* actions */
+  .actions {
+    margin-top: 18px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  button.dl {
+    font-family: 'Geist', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+    border-radius: 3px;
+    padding: 13px 22px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  button.dl:hover { background: var(--blaze); }
+  button.dl:active { transform: translateY(1px); }
+  button.dl:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+
+  button.reset {
+    font-family: 'Geist', sans-serif;
+    font-size: 15px;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 13px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  button.reset:hover { border-color: var(--ink); color: var(--ink); }
+  button.reset:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+
+  /* error */
+  .err {
+    display: none;
+    margin-top: 22px;
+    padding: 14px 16px;
+    border: 1px solid var(--blaze);
+    border-radius: 4px;
+    background: rgba(221, 78, 34, 0.06);
+    color: var(--ink);
+    font-size: 14px;
+  }
+  .err.show { display: block; }
+  .err b { font-weight: 600; }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    letter-spacing: 0.03em;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .result.show { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Trail data toolkit</div>
+    <h1>GPX<span class="arrow">kit</span></h1>
+  </header>
+
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a GPX file">
+    <svg class="contours" viewBox="0 0 700 300" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="var(--contour-soft)" stroke-width="1">
+        <path d="M-20,250 C120,210 200,260 340,220 S560,170 720,210" opacity="0.55"/>
+        <path d="M-20,210 C120,170 220,225 360,180 S580,135 720,170" opacity="0.5"/>
+        <path d="M-20,170 C140,135 240,185 380,140 S590,100 720,130" opacity="0.45"/>
+        <path d="M-20,130 C150,100 260,145 400,105 S600,70 720,95" opacity="0.4"/>
+        <path d="M-20,92 C170,68 280,108 420,75 S610,48 720,65" opacity="0.32"/>
+        <path d="M-20,58 C190,40 300,74 440,48 S620,28 720,40" opacity="0.24"/>
+      </g>
+    </svg>
+    <div class="drop-inner">
+      <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <div class="drop-title">Drop your .gpx here</div>
+      <div class="drop-hint">or <b>browse</b> to pick a file</div>
+    </div>
+    <input type="file" id="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <div class="result" id="result">
+    <div class="filename"><span>Loaded</span><b id="srcName">file.gpx</b></div>
+    <div class="panel">
+      <div class="preview" id="preview"><span class="empty">No coordinates to plot</span></div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="sWpt">0</div><div class="l">Waypoints</div></div>
+        <div class="stat"><div class="v" id="sTrk">0</div><div class="l">Tracks</div></div>
+        <div class="stat"><div class="v" id="sRte">0</div><div class="l">Routes</div></div>
+        <div class="stat"><div class="v" id="sDist">0</div><div class="l">Distance</div></div>
+      </div>
+      <div class="trimmer" id="trimmer">
+        <div class="trim-head">
+          <span class="trim-title">Trim</span>
+          <select id="trimLine" aria-label="Track or route to trim"></select>
+          <button class="trim-reset" id="trimReset">Reset</button>
+        </div>
+        <div class="trim-row">
+          <label for="trimStart">Start</label>
+          <input type="range" id="trimStart" min="0" max="0" value="0" step="1">
+          <span class="trim-val" id="trimStartVal">pt 1</span>
+        </div>
+        <div class="trim-row">
+          <label for="trimEnd">End</label>
+          <input type="range" id="trimEnd" min="0" max="0" value="0" step="1">
+          <span class="trim-val" id="trimEndVal">pt 1</span>
+        </div>
+        <div class="trim-note" id="trimNote"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="dl" id="download">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download KML
+      </button>
+      <button class="dl" id="downloadGpx">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download GPX
+      </button>
+      <button class="reset" id="reset">Convert another</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>Files stay on your device</span>
+    <span id="unit">km · WGS84</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var dropEl   = document.getElementById('drop');
+  var fileEl   = document.getElementById('file');
+  var errEl    = document.getElementById('err');
+  var resultEl = document.getElementById('result');
+  var previewEl= document.getElementById('preview');
+  var srcNameEl= document.getElementById('srcName');
+  var dlBtn    = document.getElementById('download');
+  var dlGpxBtn = document.getElementById('downloadGpx');
+  var resetBtn = document.getElementById('reset');
+
+  var trimmerEl   = document.getElementById('trimmer');
+  var trimLineEl  = document.getElementById('trimLine');
+  var trimStartEl = document.getElementById('trimStart');
+  var trimEndEl   = document.getElementById('trimEnd');
+  var trimStartVal= document.getElementById('trimStartVal');
+  var trimEndVal  = document.getElementById('trimEndVal');
+  var trimNoteEl  = document.getElementById('trimNote');
+  var trimResetBtn= document.getElementById('trimReset');
+
+  var origModel = null;
+  var trims = [];          // per line: { start, end } kept range, inclusive
+  var lastName = 'converted';
+
+  // ---- helpers ----------------------------------------------------------
+
+  // namespace-safe element collection by local name
+  function findAll(root, localName) {
+    var out = [], all = root.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].localName === localName) out.push(all[i]);
+    }
+    return out;
+  }
+
+  // direct-ish child text by local name (first match in subtree depth-first)
+  function childText(node, localName) {
+    var kids = node.childNodes;
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (k.nodeType === 1 && k.localName === localName) {
+        return (k.textContent || '').trim();
+      }
+    }
+    return '';
+  }
+
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+
+  function escapeXml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function haversine(a, b) {
+    var R = 6371000; // metres
+    var dLat = (b.lat - a.lat) * Math.PI / 180;
+    var dLon = (b.lon - a.lon) * Math.PI / 180;
+    var la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
+    var h = Math.sin(dLat/2)*Math.sin(dLat/2) +
+            Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function ptFrom(el) {
+    var lat = num(el.getAttribute('lat'));
+    var lon = num(el.getAttribute('lon'));
+    if (lat === null || lon === null) return null;
+    return {
+      lat: lat,
+      lon: lon,
+      ele: childText(el, 'ele'),
+      time: childText(el, 'time'),
+      name: childText(el, 'name'),
+      desc: childText(el, 'desc') || childText(el, 'cmt')
+    };
+  }
+
+  function coordStr(p) {
+    return p.lon + ',' + p.lat + (p.ele !== '' && p.ele != null ? ',' + p.ele : ',0');
+  }
+
+  // ---- parse GPX -> model ----------------------------------------------
+
+  function parseGpx(text) {
+    var doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) {
+      throw new Error('That file is not valid XML.');
+    }
+    if (!findAll(doc, 'gpx').length) {
+      throw new Error("No <gpx> root found - this doesn't look like a GPX file.");
+    }
+
+    var waypoints = [];
+    var roots = findAll(doc, 'gpx');
+    var gpx = roots[0];
+
+    // top-level waypoints only
+    var wptChildren = [];
+    for (var c = 0; c < gpx.childNodes.length; c++) {
+      var ch = gpx.childNodes[c];
+      if (ch.nodeType === 1 && ch.localName === 'wpt') wptChildren.push(ch);
+    }
+    wptChildren.forEach(function (w) {
+      var p = ptFrom(w);
+      if (p) waypoints.push(p);
+    });
+
+    // tracks -> one line per segment
+    var tracks = [];
+    findAll(gpx, 'trk').forEach(function (trk) {
+      var trkName = childText(trk, 'name');
+      var segs = findAll(trk, 'trkseg');
+      segs.forEach(function (seg, si) {
+        var pts = [];
+        findAll(seg, 'trkpt').forEach(function (tp) {
+          var p = ptFrom(tp);
+          if (p) pts.push(p);
+        });
+        if (pts.length) {
+          tracks.push({
+            name: trkName ? (segs.length > 1 ? trkName + ' (seg ' + (si + 1) + ')' : trkName) : 'Track',
+            points: pts
+          });
+        }
+      });
+    });
+
+    // routes -> one line each
+    var routes = [];
+    findAll(gpx, 'rte').forEach(function (rte) {
+      var pts = [];
+      findAll(rte, 'rtept').forEach(function (rp) {
+        var p = ptFrom(rp);
+        if (p) pts.push(p);
+      });
+      if (pts.length) {
+        routes.push({ name: childText(rte, 'name') || 'Route', points: pts });
+      }
+    });
+
+    return { waypoints: waypoints, tracks: tracks, routes: routes };
+  }
+
+  // ---- build KML --------------------------------------------------------
+
+  function buildKml(model, docName) {
+    var L = [];
+    L.push('<?xml version="1.0" encoding="UTF-8"?>');
+    L.push('<kml xmlns="http://www.opengis.net/kml/2.2">');
+    L.push('<Document>');
+    L.push('  <name>' + escapeXml(docName) + '</name>');
+
+    // styles
+    L.push('  <Style id="line">');
+    L.push('    <LineStyle><color>ff224edd</color><width>3.2</width></LineStyle>');
+    L.push('  </Style>');
+    L.push('  <Style id="wpt">');
+    L.push('    <IconStyle><color>ff224edd</color><scale>1.0</scale>');
+    L.push('      <Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon>');
+    L.push('    </IconStyle>');
+    L.push('  </Style>');
+
+    function placemarkLine(feat) {
+      L.push('  <Placemark>');
+      L.push('    <name>' + escapeXml(feat.name) + '</name>');
+      L.push('    <styleUrl>#line</styleUrl>');
+      L.push('    <LineString>');
+      L.push('      <tessellate>1</tessellate>');
+      L.push('      <coordinates>');
+      L.push('        ' + feat.points.map(coordStr).join(' '));
+      L.push('      </coordinates>');
+      L.push('    </LineString>');
+      L.push('  </Placemark>');
+    }
+
+    if (model.waypoints.length) {
+      L.push('  <Folder><name>Waypoints</name>');
+      model.waypoints.forEach(function (p) {
+        L.push('    <Placemark>');
+        L.push('      <name>' + escapeXml(p.name || 'Waypoint') + '</name>');
+        if (p.desc) L.push('      <description>' + escapeXml(p.desc) + '</description>');
+        L.push('      <styleUrl>#wpt</styleUrl>');
+        L.push('      <Point><coordinates>' + coordStr(p) + '</coordinates></Point>');
+        L.push('    </Placemark>');
+      });
+      L.push('  </Folder>');
+    }
+
+    if (model.tracks.length) {
+      L.push('  <Folder><name>Tracks</name>');
+      model.tracks.forEach(placemarkLine);
+      L.push('  </Folder>');
+    }
+
+    if (model.routes.length) {
+      L.push('  <Folder><name>Routes</name>');
+      model.routes.forEach(placemarkLine);
+      L.push('  </Folder>');
+    }
+
+    L.push('</Document>');
+    L.push('</kml>');
+    return L.join('\n');
+  }
+
+  // ---- build GPX ---------------------------------------------------------
+
+  function buildGpx(model, docName) {
+    var L = [];
+
+    function pointTag(tag, p, indent) {
+      var open = indent + '<' + tag + ' lat="' + p.lat + '" lon="' + p.lon + '">';
+      var inner = [];
+      if (p.ele !== '' && p.ele != null) inner.push('<ele>' + escapeXml(p.ele) + '</ele>');
+      if (p.time) inner.push('<time>' + escapeXml(p.time) + '</time>');
+      if (p.name) inner.push('<name>' + escapeXml(p.name) + '</name>');
+      if (p.desc) inner.push('<desc>' + escapeXml(p.desc) + '</desc>');
+      if (!inner.length) {
+        L.push(indent + '<' + tag + ' lat="' + p.lat + '" lon="' + p.lon + '"/>');
+      } else {
+        L.push(open + inner.join('') + '</' + tag + '>');
+      }
+    }
+
+    L.push('<?xml version="1.0" encoding="UTF-8"?>');
+    L.push('<gpx version="1.1" creator="GPXkit" xmlns="http://www.topografix.com/GPX/1/1">');
+    L.push('  <metadata><name>' + escapeXml(docName) + '</name></metadata>');
+
+    model.waypoints.forEach(function (p) { pointTag('wpt', p, '  '); });
+
+    model.tracks.forEach(function (t) {
+      L.push('  <trk>');
+      L.push('    <name>' + escapeXml(t.name) + '</name>');
+      L.push('    <trkseg>');
+      t.points.forEach(function (p) { pointTag('trkpt', p, '      '); });
+      L.push('    </trkseg>');
+      L.push('  </trk>');
+    });
+
+    model.routes.forEach(function (r) {
+      L.push('  <rte>');
+      L.push('    <name>' + escapeXml(r.name) + '</name>');
+      r.points.forEach(function (p) { pointTag('rtept', p, '    '); });
+      L.push('  </rte>');
+    });
+
+    L.push('</gpx>');
+    return L.join('\n');
+  }
+
+  // ---- trimming ----------------------------------------------------------
+
+  // all line features (tracks then routes) as a flat, stable list
+  function getLines(model) {
+    var out = [];
+    model.tracks.forEach(function (t) { out.push({ type: 'Track', feat: t }); });
+    model.routes.forEach(function (r) { out.push({ type: 'Route', feat: r }); });
+    return out;
+  }
+
+  function trimmedModel() {
+    var tm = { waypoints: origModel.waypoints, tracks: [], routes: [] };
+    getLines(origModel).forEach(function (ln, i) {
+      var t = trims[i];
+      var f = { name: ln.feat.name, points: ln.feat.points.slice(t.start, t.end + 1) };
+      (ln.type === 'Track' ? tm.tracks : tm.routes).push(f);
+    });
+    return tm;
+  }
+
+  function isTrimmed() {
+    var lines = getLines(origModel);
+    return trims.some(function (t, i) {
+      return t.start > 0 || t.end < lines[i].feat.points.length - 1;
+    });
+  }
+
+  // ---- stats + preview --------------------------------------------------
+
+  function totalDistance(model) {
+    var d = 0;
+    var lines = model.tracks.concat(model.routes);
+    lines.forEach(function (ln) {
+      for (var i = 1; i < ln.points.length; i++) {
+        d += haversine(ln.points[i - 1], ln.points[i]);
+      }
+    });
+    return d; // metres
+  }
+
+  function fmtDist(m) {
+    if (m <= 0) return { v: '0', u: 'km · WGS84' };
+    if (m < 1000) return { v: Math.round(m).toString(), u: 'm · WGS84' };
+    var km = m / 1000;
+    return { v: km < 100 ? km.toFixed(1) : Math.round(km).toString(), u: 'km · WGS84' };
+  }
+
+  function drawPreview(model, kept) {
+    // bbox always spans the ORIGINAL data so the frame stays put while trimming
+    var lines = model.tracks.concat(model.routes);
+    var keptLines = kept ? kept.tracks.concat(kept.routes) : lines;
+    var allPts = [];
+    lines.forEach(function (ln) { allPts = allPts.concat(ln.points); });
+    var wpts = model.waypoints;
+    var bboxPts = allPts.concat(wpts);
+
+    if (!bboxPts.length) {
+      previewEl.innerHTML = '<span class="empty">No coordinates to plot</span>';
+      return;
+    }
+
+    var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+    bboxPts.forEach(function (p) {
+      if (p.lat < minLat) minLat = p.lat;
+      if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lon < minLon) minLon = p.lon;
+      if (p.lon > maxLon) maxLon = p.lon;
+    });
+
+    var W = 640, H = 360, pad = 28;
+    var spanLat = (maxLat - minLat) || 0.0001;
+    var spanLon = (maxLon - minLon) || 0.0001;
+    // correct for longitude compression by latitude so the track isn't distorted
+    var midLat = (minLat + maxLat) / 2;
+    var lonScale = Math.cos(midLat * Math.PI / 180) || 1;
+    var spanLonAdj = spanLon * lonScale;
+
+    var scale = Math.min((W - pad * 2) / spanLonAdj, (H - pad * 2) / spanLat);
+    var drawW = spanLonAdj * scale, drawH = spanLat * scale;
+    var offX = (W - drawW) / 2, offY = (H - drawH) / 2;
+
+    function px(p) { return offX + (p.lon - minLon) * lonScale * scale; }
+    function py(p) { return offY + (maxLat - p.lat) * scale; } // invert Y
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" aria-label="Track preview">';
+
+    function pathFor(pts) {
+      return pts.map(function (p, i) {
+        return (i ? 'L' : 'M') + px(p).toFixed(1) + ' ' + py(p).toFixed(1);
+      }).join(' ');
+    }
+
+    // full original lines, faint + dashed: the part being trimmed away shows through
+    lines.forEach(function (ln) {
+      if (ln.points.length < 2) return;
+      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+
+    // kept portion, solid
+    keptLines.forEach(function (ln) {
+      if (ln.points.length < 2) return;
+      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--blaze)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+
+    // start / end dots on the kept portion
+    keptLines.forEach(function (ln) {
+      if (!ln.points.length) return;
+      var s = ln.points[0], e = ln.points[ln.points.length - 1];
+      svg += '<circle cx="' + px(s).toFixed(1) + '" cy="' + py(s).toFixed(1) + '" r="4" fill="var(--contour)" stroke="#E7DDC8" stroke-width="1.5"/>';
+      svg += '<circle cx="' + px(e).toFixed(1) + '" cy="' + py(e).toFixed(1) + '" r="4" fill="var(--ink)" stroke="#E7DDC8" stroke-width="1.5"/>';
+    });
+
+    // waypoints
+    wpts.forEach(function (p) {
+      svg += '<circle cx="' + px(p).toFixed(1) + '" cy="' + py(p).toFixed(1) + '" r="3.2" fill="var(--blaze)" stroke="#E7DDC8" stroke-width="1.5"/>';
+    });
+
+    svg += '</svg>';
+    previewEl.innerHTML = svg;
+  }
+
+  // ---- flow -------------------------------------------------------------
+
+  function showError(msg) {
+    errEl.innerHTML = '<b>Could not convert.</b> ' + escapeXml(msg);
+    errEl.classList.add('show');
+    resultEl.classList.remove('show');
+  }
+
+  function clearError() { errEl.classList.remove('show'); }
+
+  function handleFile(file) {
+    clearError();
+    if (!file) return;
+    if (!/\.gpx$/i.test(file.name) && !/xml/i.test(file.type)) {
+      // allow it through but warn-ish; many GPX have generic types. Only hard-stop obvious mismatches.
+    }
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var model = parseGpx(e.target.result);
+        var totalPts = model.waypoints.length +
+          model.tracks.reduce(function (a, t) { return a + t.points.length; }, 0) +
+          model.routes.reduce(function (a, r) { return a + r.points.length; }, 0);
+        if (totalPts === 0) {
+          throw new Error('No waypoints, track points, or route points were found.');
+        }
+
+        lastName = file.name.replace(/\.gpx$/i, '') || 'converted';
+        origModel = model;
+        trims = getLines(model).map(function (ln) {
+          return { start: 0, end: ln.feat.points.length - 1 };
+        });
+
+        // fill UI
+        srcNameEl.textContent = file.name;
+        document.getElementById('sWpt').textContent = model.waypoints.length;
+        document.getElementById('sTrk').textContent = model.tracks.length;
+        document.getElementById('sRte').textContent = model.routes.length;
+
+        setupTrimUI();
+        refresh();
+        resultEl.classList.add('show');
+        resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        showError(err.message || 'Unknown error while parsing.');
+      }
+    };
+    reader.onerror = function () { showError('Could not read that file.'); };
+    reader.readAsText(file);
+  }
+
+  // ---- trim UI ----------------------------------------------------------
+
+  function fmtPts(n) { return n.toLocaleString('en-US'); }
+
+  function selectedLine() {
+    return getLines(origModel)[parseInt(trimLineEl.value, 10) || 0];
+  }
+
+  function setupTrimUI() {
+    var lines = getLines(origModel);
+    trimLineEl.innerHTML = '';
+    lines.forEach(function (ln, i) {
+      var opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = ln.type + ' - ' + ln.feat.name + ' (' + fmtPts(ln.feat.points.length) + ' pts)';
+      trimLineEl.appendChild(opt);
+    });
+    trimmerEl.classList.toggle('show', lines.length > 0);
+    if (lines.length) syncSliders();
+  }
+
+  // point sliders at the currently selected line's trim state
+  function syncSliders() {
+    var i = parseInt(trimLineEl.value, 10) || 0;
+    var n = selectedLine().feat.points.length;
+    var t = trims[i];
+    trimStartEl.max = n - 1;
+    trimEndEl.max = n - 1;
+    trimStartEl.value = t.start;
+    trimEndEl.value = t.end;
+    trimStartVal.textContent = 'pt ' + fmtPts(t.start + 1);
+    trimEndVal.textContent = 'pt ' + fmtPts(t.end + 1);
+  }
+
+  function onTrimInput(which) {
+    var i = parseInt(trimLineEl.value, 10) || 0;
+    var n = selectedLine().feat.points.length;
+    var t = trims[i];
+    var v = parseInt(which === 'start' ? trimStartEl.value : trimEndEl.value, 10);
+    if (which === 'start') {
+      t.start = Math.min(v, Math.max(0, t.end - 1)); // keep at least 2 points
+    } else {
+      t.end = Math.max(v, Math.min(n - 1, t.start + 1));
+    }
+    syncSliders();
+    refresh();
+  }
+
+  // redraw preview, distance, and the trim note from the current trim state
+  function refresh() {
+    var tm = trimmedModel();
+    var dist = fmtDist(totalDistance(tm));
+    document.getElementById('sDist').textContent = dist.v;
+    document.getElementById('unit').textContent = dist.u;
+    drawPreview(origModel, tm);
+
+    if (isTrimmed()) {
+      var origPts = 0, keptPts = 0;
+      getLines(origModel).forEach(function (ln) { origPts += ln.feat.points.length; });
+      getLines(tm).forEach(function (ln) { keptPts += ln.feat.points.length; });
+      var cutM = totalDistance(origModel) - totalDistance(tm);
+      var cut = fmtDist(cutM);
+      trimNoteEl.innerHTML = 'Keeping ' + fmtPts(keptPts) + ' of ' + fmtPts(origPts) +
+        ' points · <b>' + cut.v + ' ' + cut.u.split(' ')[0] + ' trimmed</b>';
+    } else {
+      trimNoteEl.textContent = 'Drag the sliders to cut extra points off either end.';
+    }
+  }
+
+  function resetTrims() {
+    trims = getLines(origModel).map(function (ln) {
+      return { start: 0, end: ln.feat.points.length - 1 };
+    });
+    syncSliders();
+    refresh();
+  }
+
+  // ---- downloads ---------------------------------------------------------
+
+  function saveBlob(text, mime, filename) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function downloadKml() {
+    if (!origModel) return;
+    saveBlob(buildKml(trimmedModel(), lastName),
+      'application/vnd.google-earth.kml+xml', lastName + '.kml');
+  }
+
+  function downloadGpx() {
+    if (!origModel) return;
+    var name = lastName + (isTrimmed() ? '-trimmed' : '');
+    saveBlob(buildGpx(trimmedModel(), name), 'application/gpx+xml', name + '.gpx');
+  }
+
+  function reset() {
+    origModel = null;
+    trims = [];
+    fileEl.value = '';
+    resultEl.classList.remove('show');
+    clearError();
+    dropEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---- events -----------------------------------------------------------
+
+  dropEl.addEventListener('click', function () { fileEl.click(); });
+  dropEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileEl.click(); }
+  });
+  fileEl.addEventListener('change', function (e) {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dropEl.addEventListener(ev, function (e) {
+      e.preventDefault(); e.stopPropagation();
+      dropEl.classList.add('drag');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    dropEl.addEventListener(ev, function (e) {
+      e.preventDefault(); e.stopPropagation();
+      dropEl.classList.remove('drag');
+    });
+  });
+  dropEl.addEventListener('drop', function (e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files[0]) handleFile(dt.files[0]);
+  });
+
+  // prevent the page from navigating if a file is dropped outside the zone
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  dlBtn.addEventListener('click', downloadKml);
+  dlGpxBtn.addEventListener('click', downloadGpx);
+  resetBtn.addEventListener('click', reset);
+
+  trimLineEl.addEventListener('change', syncSliders);
+  trimStartEl.addEventListener('input', function () { onTrimInput('start'); });
+  trimEndEl.addEventListener('input', function () { onTrimInput('end'); });
+  trimResetBtn.addEventListener('click', resetTrims);
+})();
+</script>
+</body>
+</html>
