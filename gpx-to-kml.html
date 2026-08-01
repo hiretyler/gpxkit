@@ -37,7 +37,18 @@
   .wrap { max-width: 720px; margin: 0 auto; }
 
   /* ---- Header ---- */
-  header { margin-bottom: clamp(24px, 5vw, 40px); }
+  header {
+    margin-bottom: clamp(24px, 5vw, 40px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 4vw, 32px);
+  }
+  .head-left { min-width: 0; }
+
+  @media (max-width: 600px) {
+    header { flex-direction: column; align-items: stretch; }
+  }
 
   .eyebrow {
     font-family: 'Geist Mono', monospace;
@@ -72,14 +83,18 @@
   /* ---- Drop zone ---- */
   .drop {
     position: relative;
+    flex: 0 1 250px;
     border: 1.5px solid var(--line-strong);
     background: var(--paper-deep);
     border-radius: 4px;
-    padding: clamp(32px, 7vw, 56px) 28px;
+    padding: 18px 20px;
     text-align: center;
     cursor: pointer;
     overflow: hidden;
     transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  @media (max-width: 600px) {
+    .drop { flex-basis: auto; }
   }
   .drop:hover { border-color: var(--contour); }
   .drop.drag {
@@ -104,18 +119,19 @@
   .drop-inner { position: relative; z-index: 1; }
 
   .pin {
-    width: 38px; height: 38px;
-    margin: 0 auto 18px;
+    width: 24px; height: 24px;
+    margin: 0 auto 8px;
     color: var(--blaze);
   }
 
   .drop-title {
     font-family: 'Fraunces', serif;
-    font-size: 21px;
+    font-size: 15.5px;
     font-weight: 500;
-    margin-bottom: 6px;
+    margin-bottom: 3px;
+    white-space: nowrap;
   }
-  .drop-hint { color: var(--ink-soft); font-size: 14px; }
+  .drop-hint { color: var(--ink-soft); font-size: 12.5px; }
   .drop-hint b { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
   input[type="file"] { display: none; }
@@ -153,7 +169,6 @@
       linear-gradient(rgba(31,36,29,0.04) 1px, transparent 1px) 0 0 / 100% 22px,
       linear-gradient(90deg, rgba(31,36,29,0.04) 1px, transparent 1px) 0 0 / 22px 100%,
       #E7DDC8;
-    border-bottom: 1px solid var(--line);
     aspect-ratio: 16 / 9;
     position: relative;
     overflow: hidden;
@@ -202,6 +217,7 @@
   .stats {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--line);
   }
   .stat {
     padding: 16px 14px;
@@ -411,37 +427,45 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Trail data toolkit</div>
-    <h1>GPX<span class="arrow">kit</span></h1>
-  </header>
-
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a GPX file">
-    <svg class="contours" viewBox="0 0 700 300" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="none" stroke="var(--contour-soft)" stroke-width="1">
-        <path d="M-20,250 C120,210 200,260 340,220 S560,170 720,210" opacity="0.55"/>
-        <path d="M-20,210 C120,170 220,225 360,180 S580,135 720,170" opacity="0.5"/>
-        <path d="M-20,170 C140,135 240,185 380,140 S590,100 720,130" opacity="0.45"/>
-        <path d="M-20,130 C150,100 260,145 400,105 S600,70 720,95" opacity="0.4"/>
-        <path d="M-20,92 C170,68 280,108 420,75 S610,48 720,65" opacity="0.32"/>
-        <path d="M-20,58 C190,40 300,74 440,48 S620,28 720,40" opacity="0.24"/>
-      </g>
-    </svg>
-    <div class="drop-inner">
-      <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/>
-        <circle cx="12" cy="10" r="3"/>
-      </svg>
-      <div class="drop-title">Drop your .gpx here</div>
-      <div class="drop-hint">or <b>browse</b> to pick a file</div>
+    <div class="head-left">
+      <div class="eyebrow">Trail data toolkit</div>
+      <h1>GPX<span class="arrow">kit</span></h1>
     </div>
-    <input type="file" id="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
-  </div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a GPX file">
+      <svg class="contours" viewBox="0 0 700 300" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="var(--contour-soft)" stroke-width="1">
+          <path d="M-20,250 C120,210 200,260 340,220 S560,170 720,210" opacity="0.55"/>
+          <path d="M-20,210 C120,170 220,225 360,180 S580,135 720,170" opacity="0.5"/>
+          <path d="M-20,170 C140,135 240,185 380,140 S590,100 720,130" opacity="0.45"/>
+          <path d="M-20,130 C150,100 260,145 400,105 S600,70 720,95" opacity="0.4"/>
+          <path d="M-20,92 C170,68 280,108 420,75 S610,48 720,65" opacity="0.32"/>
+          <path d="M-20,58 C190,40 300,74 440,48 S620,28 720,40" opacity="0.24"/>
+        </g>
+      </svg>
+      <div class="drop-inner">
+        <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <div class="drop-title">Drop your .gpx here</div>
+        <div class="drop-hint">or <b>browse</b></div>
+      </div>
+      <input type="file" id="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
+    </div>
+  </header>
 
   <div class="err" id="err"></div>
 
   <div class="result" id="result">
     <div class="filename"><span>Loaded</span><b id="srcName">file.gpx</b></div>
     <div class="panel">
+      <div class="stats">
+        <div class="stat"><div class="v" id="sWpt">0</div><div class="l">Waypoints</div></div>
+        <div class="stat"><div class="v" id="sTrk">0</div><div class="l">Tracks</div></div>
+        <div class="stat"><div class="v" id="sRte">0</div><div class="l">Routes</div></div>
+        <div class="stat"><div class="v" id="sDist">0</div><div class="l">Distance</div></div>
+        <div class="stat"><div class="v" id="sTime">&ndash;</div><div class="l">Duration</div></div>
+      </div>
       <div class="preview" id="preview">
         <div class="preview-canvas" id="previewCanvas"><span class="empty">No coordinates to plot</span></div>
         <div class="zoom-ctl">
@@ -449,13 +473,6 @@
           <button id="zoomOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
           <button id="zoomFit" class="fit" aria-label="Fit to view" title="Fit to view">FIT</button>
         </div>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="v" id="sWpt">0</div><div class="l">Waypoints</div></div>
-        <div class="stat"><div class="v" id="sTrk">0</div><div class="l">Tracks</div></div>
-        <div class="stat"><div class="v" id="sRte">0</div><div class="l">Routes</div></div>
-        <div class="stat"><div class="v" id="sDist">0</div><div class="l">Distance</div></div>
-        <div class="stat"><div class="v" id="sTime">&ndash;</div><div class="l">Duration</div></div>
       </div>
       <div class="trimmer" id="trimmer">
         <div class="trim-head">
