@@ -34,7 +34,7 @@
     padding: clamp(20px, 5vw, 56px) clamp(16px, 5vw, 40px) 48px;
   }
 
-  .wrap { max-width: 720px; margin: 0 auto; }
+  .wrap { max-width: 760px; margin: 0 auto; }
 
   /* ---- Header ---- */
   header {
@@ -83,7 +83,7 @@
   /* ---- Drop zone ---- */
   .drop {
     position: relative;
-    flex: 0 1 250px;
+    flex: 0 1 260px;
     border: 1.5px solid var(--line-strong);
     background: var(--paper-deep);
     border-radius: 4px;
@@ -144,11 +144,18 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
+  .result-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
   .filename {
     font-family: 'Geist Mono', monospace;
     font-size: 13px;
     color: var(--ink-soft);
-    margin-bottom: 18px;
     display: flex;
     align-items: baseline;
     gap: 8px;
@@ -156,11 +163,88 @@
   }
   .filename b { color: var(--ink); font-weight: 500; }
 
+  .warn {
+    display: none;
+    margin-bottom: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--contour);
+    border-radius: 3px;
+    background: rgba(110, 126, 71, 0.1);
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+  .warn.show { display: block; }
+
+  .unit-toggle {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--paper-deep);
+  }
+  .unit-toggle button {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    background: transparent;
+    border: none;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .unit-toggle button.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .unit-toggle button:focus-visible { outline: 2px solid var(--blaze); outline-offset: -2px; }
+
   .panel {
     border: 1px solid var(--line);
     background: var(--paper-deep);
     border-radius: 4px;
     overflow: hidden;
+  }
+
+  /* stats grid */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-bottom: 1px solid var(--line);
+  }
+  .stat {
+    padding: 15px 12px;
+    border-right: 1px solid var(--line);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .v {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .stat .l {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--ink-soft);
+    margin-top: 7px;
+  }
+
+  @media (max-width: 680px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .stat:nth-child(3n) { border-right: none; }
+    .stat:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 440px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3n) { border-right: 1px solid var(--line); }
+    .stat:nth-child(even) { border-right: none; }
+    .stat:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
   }
 
   /* track preview */
@@ -213,37 +297,35 @@
   .zoom-ctl button:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
   .zoom-ctl button.fit { font-size: 9.5px; letter-spacing: 0.08em; }
 
-  /* stats grid */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    border-bottom: 1px solid var(--line);
+  /* elevation profile */
+  .elev-wrap {
+    display: none;
+    border-top: 1px solid var(--line);
+    background: #E9DFCC;
+    padding: 10px 14px 8px;
   }
-  .stat {
-    padding: 16px 14px;
-    border-right: 1px solid var(--line);
-  }
-  .stat:last-child { border-right: none; }
-  .stat .v {
-    font-family: 'Fraunces', serif;
-    font-size: 26px;
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.01em;
-  }
-  .stat .l {
+  .elev-wrap.show { display: block; }
+  .elev-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
     font-family: 'Geist Mono', monospace;
     font-size: 10.5px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
     color: var(--ink-soft);
-    margin-top: 7px;
   }
-
-  @media (max-width: 560px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .stat:nth-child(even) { border-right: none; }
-    .stat:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
+  .elev-meta {
+    letter-spacing: 0.03em;
+    text-transform: none;
+    color: var(--ink);
+  }
+  .elev-wrap svg {
+    width: 100%;
+    height: 82px;
+    display: block;
   }
 
   /* trimmer */
@@ -299,8 +381,8 @@
 
   .trim-row {
     display: grid;
-    grid-template-columns: 42px 1fr auto;
-    gap: 12px;
+    grid-template-columns: 58px 1fr auto;
+    gap: 10px;
     align-items: center;
     margin-top: 10px;
   }
@@ -308,19 +390,42 @@
     font-family: 'Geist Mono', monospace;
     font-size: 10.5px;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.11em;
     color: var(--ink-soft);
   }
-  .trim-row input[type="range"] {
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .slider-group input[type="range"] {
+    flex: 1;
+    min-width: 0;
     display: block;
-    width: 100%;
     accent-color: var(--blaze);
   }
+  button.nudge {
+    width: 24px; height: 24px;
+    flex: 0 0 24px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  button.nudge:hover { border-color: var(--ink); background: #F2EBDC; }
+  button.nudge:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+
   .trim-val {
     font-family: 'Geist Mono', monospace;
     font-size: 11.5px;
     color: var(--ink);
-    min-width: 13ch;
+    min-width: 14ch;
     text-align: right;
     font-variant-numeric: tabular-nums;
     display: flex;
@@ -342,6 +447,12 @@
   .dot-start { background: var(--contour); }
   .dot-end { background: var(--ink); }
 
+  .simplify-row {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+
   .trim-note {
     margin-top: 12px;
     font-family: 'Geist Mono', monospace;
@@ -355,41 +466,70 @@
   .actions {
     margin-top: 18px;
     display: flex;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
+    align-items: center;
   }
   button.dl {
     font-family: 'Geist', sans-serif;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 500;
     color: var(--paper);
     background: var(--ink);
     border: none;
     border-radius: 3px;
-    padding: 13px 22px;
+    padding: 12px 19px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     transition: background 0.15s ease, transform 0.05s ease;
   }
   button.dl:hover { background: var(--blaze); }
   button.dl:active { transform: translateY(1px); }
   button.dl:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
 
+  button.mtn {
+    font-family: 'Geist', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--paper);
+    background: var(--contour);
+    border: none;
+    border-radius: 3px;
+    padding: 12px 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  button.mtn:hover { background: #5A6938; }
+  button.mtn:active { transform: translateY(1px); }
+  button.mtn:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+
   button.reset {
     font-family: 'Geist', sans-serif;
-    font-size: 15px;
+    font-size: 14.5px;
     color: var(--ink-soft);
     background: transparent;
     border: 1px solid var(--line-strong);
     border-radius: 3px;
-    padding: 13px 18px;
+    padding: 11px 16px;
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease;
   }
   button.reset:hover { border-color: var(--ink); color: var(--ink); }
   button.reset:focus-visible { outline: 2px solid var(--blaze); outline-offset: 2px; }
+
+  .handoff-hint {
+    display: none;
+    margin-top: 10px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+  .handoff-hint.show { display: block; }
 
   /* error */
   .err {
@@ -431,7 +571,7 @@
       <div class="eyebrow">Trail data toolkit</div>
       <h1>GPX<span class="arrow">kit</span></h1>
     </div>
-    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a GPX file">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a GPX or KML file">
       <svg class="contours" viewBox="0 0 700 300" preserveAspectRatio="none" aria-hidden="true">
         <g fill="none" stroke="var(--contour-soft)" stroke-width="1">
           <path d="M-20,250 C120,210 200,260 340,220 S560,170 720,210" opacity="0.55"/>
@@ -447,42 +587,61 @@
           <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/>
           <circle cx="12" cy="10" r="3"/>
         </svg>
-        <div class="drop-title">Drop your .gpx here</div>
+        <div class="drop-title">Drop .gpx or .kml here</div>
         <div class="drop-hint">or <b>browse</b></div>
       </div>
-      <input type="file" id="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
+      <input type="file" id="file" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml,application/xml,text/xml">
     </div>
   </header>
 
   <div class="err" id="err"></div>
 
   <div class="result" id="result">
-    <div class="filename"><span>Loaded</span><b id="srcName">file.gpx</b></div>
+    <div class="result-bar">
+      <div class="filename"><span>Loaded</span><b id="srcName">file.gpx</b></div>
+      <div class="unit-toggle" role="group" aria-label="Units">
+        <button id="uMetric" class="active" type="button">km · m</button>
+        <button id="uImperial" type="button">mi · ft</button>
+      </div>
+    </div>
+    <div class="warn" id="warn"></div>
     <div class="panel">
       <div class="stats">
         <div class="stat"><div class="v" id="sWpt">0</div><div class="l">Waypoints</div></div>
         <div class="stat"><div class="v" id="sTrk">0</div><div class="l">Tracks</div></div>
         <div class="stat"><div class="v" id="sRte">0</div><div class="l">Routes</div></div>
-        <div class="stat"><div class="v" id="sDist">0</div><div class="l">Distance</div></div>
+        <div class="stat"><div class="v" id="sDist">0</div><div class="l" id="lDist">Distance</div></div>
+        <div class="stat"><div class="v" id="sGain">&ndash;</div><div class="l" id="lGain">Elev. Gain</div></div>
         <div class="stat"><div class="v" id="sTime">&ndash;</div><div class="l">Duration</div></div>
       </div>
       <div class="preview" id="preview">
         <div class="preview-canvas" id="previewCanvas"><span class="empty">No coordinates to plot</span></div>
         <div class="zoom-ctl">
-          <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
-          <button id="zoomOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
-          <button id="zoomFit" class="fit" aria-label="Fit to view" title="Fit to view">FIT</button>
+          <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button id="zoomFit" type="button" class="fit" aria-label="Fit to view" title="Fit to view">FIT</button>
         </div>
+      </div>
+      <div class="elev-wrap" id="elevWrap">
+        <div class="elev-head">
+          <span>Elevation profile</span>
+          <span class="elev-meta" id="elevMeta"></span>
+        </div>
+        <svg id="elevSvg" viewBox="0 0 640 82" preserveAspectRatio="none" aria-label="Elevation profile"></svg>
       </div>
       <div class="trimmer" id="trimmer">
         <div class="trim-head">
-          <span class="trim-title">Trim</span>
+          <span class="trim-title">Trim &amp; Simplify</span>
           <select id="trimLine" aria-label="Track or route to trim"></select>
-          <button class="trim-reset" id="trimReset">Reset</button>
+          <button class="trim-reset" id="trimReset" type="button">Reset</button>
         </div>
         <div class="trim-row">
           <label for="trimStart">Start</label>
-          <input type="range" id="trimStart" min="0" max="0" value="0" step="1">
+          <div class="slider-group">
+            <button class="nudge" id="startMinus" type="button" aria-label="Previous start point" title="Step back 1 point (Shift: 10)">&minus;</button>
+            <input type="range" id="trimStart" min="0" max="0" value="0" step="1">
+            <button class="nudge" id="startPlus" type="button" aria-label="Next start point" title="Step forward 1 point (Shift: 10)">+</button>
+          </div>
           <span class="trim-val">
             <span><i class="dot dot-start" aria-hidden="true"></i><span id="trimStartVal">pt 1</span></span>
             <span class="trim-time" id="trimStartTime"></span>
@@ -490,31 +649,50 @@
         </div>
         <div class="trim-row">
           <label for="trimEnd">End</label>
-          <input type="range" id="trimEnd" min="0" max="0" value="0" step="1">
+          <div class="slider-group">
+            <button class="nudge" id="endMinus" type="button" aria-label="Previous end point" title="Step back 1 point (Shift: 10)">&minus;</button>
+            <input type="range" id="trimEnd" min="0" max="0" value="0" step="1">
+            <button class="nudge" id="endPlus" type="button" aria-label="Next end point" title="Step forward 1 point (Shift: 10)">+</button>
+          </div>
           <span class="trim-val">
             <span><i class="dot dot-end" aria-hidden="true"></i><span id="trimEndVal">pt 1</span></span>
             <span class="trim-time" id="trimEndTime"></span>
+          </span>
+        </div>
+        <div class="trim-row simplify-row">
+          <label for="simplifySlider">Simplify</label>
+          <div class="slider-group">
+            <input type="range" id="simplifySlider" min="0" max="7" value="0" step="1">
+          </div>
+          <span class="trim-val">
+            <span id="simplifyVal">Off</span>
+            <span class="trim-time" id="simplifyNote"></span>
           </span>
         </div>
         <div class="trim-note" id="trimNote"></div>
       </div>
     </div>
     <div class="actions">
-      <button class="dl" id="download">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download KML
-      </button>
-      <button class="dl" id="downloadGpx">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <button class="dl" id="downloadGpx" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download GPX
       </button>
-      <button class="reset" id="reset">Convert another</button>
+      <button class="dl" id="download" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download KML
+      </button>
+      <button class="mtn" id="openMtnmkr" type="button" title="Open this area and track in MtnMkr 3D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+        Open in MtnMkr
+      </button>
+      <button class="reset" id="reset" type="button">Load another</button>
     </div>
+    <div class="handoff-hint" id="handoffHint"></div>
   </div>
 
   <footer>
     <span>Files stay on your device</span>
-    <span id="unit">km · WGS84</span>
+    <span id="unit">km · m · WGS84</span>
   </footer>
 </div>
 
@@ -522,39 +700,58 @@
 (function () {
   "use strict";
 
-  var dropEl   = document.getElementById('drop');
-  var fileEl   = document.getElementById('file');
-  var errEl    = document.getElementById('err');
-  var resultEl = document.getElementById('result');
-  var previewEl= document.getElementById('preview');
-  var canvasEl = document.getElementById('previewCanvas');
-  var srcNameEl= document.getElementById('srcName');
-  var dlBtn    = document.getElementById('download');
-  var dlGpxBtn = document.getElementById('downloadGpx');
-  var resetBtn = document.getElementById('reset');
+  var dropEl       = document.getElementById('drop');
+  var fileEl       = document.getElementById('file');
+  var errEl        = document.getElementById('err');
+  var warnEl       = document.getElementById('warn');
+  var resultEl     = document.getElementById('result');
+  var previewEl    = document.getElementById('preview');
+  var canvasEl     = document.getElementById('previewCanvas');
+  var srcNameEl    = document.getElementById('srcName');
+  var dlBtn        = document.getElementById('download');
+  var dlGpxBtn     = document.getElementById('downloadGpx');
+  var mtnBtn       = document.getElementById('openMtnmkr');
+  var handoffHint  = document.getElementById('handoffHint');
+  var resetBtn     = document.getElementById('reset');
 
-  var trimmerEl   = document.getElementById('trimmer');
-  var trimLineEl  = document.getElementById('trimLine');
-  var trimStartEl = document.getElementById('trimStart');
-  var trimEndEl   = document.getElementById('trimEnd');
-  var trimStartVal= document.getElementById('trimStartVal');
-  var trimEndVal  = document.getElementById('trimEndVal');
-  var trimNoteEl  = document.getElementById('trimNote');
-  var trimResetBtn= document.getElementById('trimReset');
-  var trimStartTime = document.getElementById('trimStartTime');
-  var trimEndTime   = document.getElementById('trimEndTime');
+  var uMetricBtn   = document.getElementById('uMetric');
+  var uImperialBtn = document.getElementById('uImperial');
+  var unitFooter   = document.getElementById('unit');
 
-  var origModel = null;
-  var trims = [];          // per line: { start, end } kept range, inclusive
+  var elevWrap     = document.getElementById('elevWrap');
+  var elevSvg      = document.getElementById('elevSvg');
+  var elevMeta     = document.getElementById('elevMeta');
+
+  var trimmerEl      = document.getElementById('trimmer');
+  var trimLineEl     = document.getElementById('trimLine');
+  var trimStartEl    = document.getElementById('trimStart');
+  var trimEndEl      = document.getElementById('trimEnd');
+  var trimStartVal   = document.getElementById('trimStartVal');
+  var trimEndVal     = document.getElementById('trimEndVal');
+  var trimNoteEl     = document.getElementById('trimNote');
+  var trimResetBtn   = document.getElementById('trimReset');
+  var trimStartTime  = document.getElementById('trimStartTime');
+  var trimEndTime    = document.getElementById('trimEndTime');
+  var simplifySlider = document.getElementById('simplifySlider');
+  var simplifyVal    = document.getElementById('simplifyVal');
+  var simplifyNote   = document.getElementById('simplifyNote');
+
+  var SIMPLIFY_STEPS = [0, 1, 2, 5, 10, 15, 25, 50]; // metres
+
+  var origModel = null;   // { format, doc, waypoints, tracks, routes, lines, rejected }
+  var trims = [];         // per line: { start, end } inclusive
+  var simplifyStep = 0;   // index into SIMPLIFY_STEPS
+  var units = 'metric';   // 'metric' | 'imperial'
   var lastName = 'converted';
 
-  // map view state; null = fit everything. Units are SVG user units (640x360).
+  // SVG preview state; units are SVG user units (640x360)
   var VW = 640, VH = 360;
-  var view = null;         // { z, cx, cy }
+  var view = null;        // { z, cx, cy }
+  var proj = null;        // { minLat, maxLat, minLon, lonScale, scale, offX, offY }
+  var svgRefs = null;     // cached DOM elements inside preview SVG for fast updates
 
   // ---- helpers ----------------------------------------------------------
 
-  // namespace-safe element collection by local name
   function findAll(root, localName) {
     var out = [], all = root.getElementsByTagName('*');
     for (var i = 0; i < all.length; i++) {
@@ -563,7 +760,6 @@
     return out;
   }
 
-  // direct-ish child text by local name (first match in subtree depth-first)
   function childText(node, localName) {
     var kids = node.childNodes;
     for (var i = 0; i < kids.length; i++) {
@@ -575,7 +771,19 @@
     return '';
   }
 
-  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+  function strictNum(v) {
+    if (v == null) return null;
+    var s = String(v).trim();
+    if (!s) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function validCoord(lat, lon) {
+    return lat !== null && lon !== null &&
+      lat >= -90 && lat <= 90 &&
+      lon >= -180 && lon <= 180;
+  }
 
   function escapeXml(s) {
     return String(s)
@@ -587,105 +795,362 @@
   }
 
   function haversine(a, b) {
-    var R = 6371000; // metres
+    var R = 6371000;
     var dLat = (b.lat - a.lat) * Math.PI / 180;
     var dLon = (b.lon - a.lon) * Math.PI / 180;
     var la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
-    var h = Math.sin(dLat/2)*Math.sin(dLat/2) +
-            Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
-  function ptFrom(el) {
-    var lat = num(el.getAttribute('lat'));
-    var lon = num(el.getAttribute('lon'));
-    if (lat === null || lon === null) return null;
+  function coordStr(p) {
+    return p.lon + ',' + p.lat + (p.ele !== null && isFinite(p.ele) ? ',' + p.ele : '');
+  }
+
+  // precompute O(1) prefix sums for distance and elevation gain/loss
+  function indexLine(ln) {
+    var pts = ln.points;
+    var n = pts.length;
+    var cumDist = new Float64Array(n);
+    var cumGain = new Float64Array(n);
+    var cumLoss = new Float64Array(n);
+    var hasEle = false;
+    var minEle = Infinity, maxEle = -Infinity;
+    var refEle = null;
+    var gain = 0, loss = 0;
+
+    for (var i = 0; i < n; i++) {
+      var p = pts[i];
+      if (i > 0) cumDist[i] = cumDist[i - 1] + haversine(pts[i - 1], p);
+      if (p.ele !== null && isFinite(p.ele)) {
+        hasEle = true;
+        if (p.ele < minEle) minEle = p.ele;
+        if (p.ele > maxEle) maxEle = p.ele;
+        if (refEle === null) {
+          refEle = p.ele;
+        } else {
+          var d = p.ele - refEle;
+          if (d >= 2) { gain += d; refEle = p.ele; }
+          else if (d <= -2) { loss += -d; refEle = p.ele; }
+        }
+      }
+      cumGain[i] = gain;
+      cumLoss[i] = loss;
+    }
+
+    ln.cumDist = cumDist;
+    ln.cumGain = cumGain;
+    ln.cumLoss = cumLoss;
+    ln.hasEle = hasEle;
+    ln.minEle = hasEle ? minEle : null;
+    ln.maxEle = hasEle ? maxEle : null;
+    return ln;
+  }
+
+  // ---- parse GPX / KML -> model ----------------------------------------
+
+  function ptFromGpx(el, rawIdx) {
+    var lat = strictNum(el.getAttribute('lat'));
+    var lon = strictNum(el.getAttribute('lon'));
+    if (!validCoord(lat, lon)) return null;
+    var eleStr = childText(el, 'ele');
+    var eleVal = strictNum(eleStr);
     return {
       lat: lat,
       lon: lon,
-      ele: childText(el, 'ele'),
+      ele: eleVal,
+      eleRaw: eleVal !== null ? eleStr : '',
       time: childText(el, 'time'),
       name: childText(el, 'name'),
-      desc: childText(el, 'desc') || childText(el, 'cmt')
+      desc: childText(el, 'desc') || childText(el, 'cmt'),
+      rawIdx: rawIdx
     };
   }
 
-  function coordStr(p) {
-    return p.lon + ',' + p.lat + (p.ele !== '' && p.ele != null ? ',' + p.ele : ',0');
-  }
-
-  // ---- parse GPX -> model ----------------------------------------------
-
-  function parseGpx(text) {
-    var doc = new DOMParser().parseFromString(text, 'application/xml');
-    if (doc.getElementsByTagName('parsererror').length) {
-      throw new Error('That file is not valid XML.');
-    }
-    if (!findAll(doc, 'gpx').length) {
-      throw new Error("No <gpx> root found - this doesn't look like a GPX file.");
-    }
-
-    var waypoints = [];
+  function parseGpx(doc) {
     var roots = findAll(doc, 'gpx');
     var gpx = roots[0];
+    var rejected = 0;
+    var waypoints = [];
 
-    // top-level waypoints only
-    var wptChildren = [];
     for (var c = 0; c < gpx.childNodes.length; c++) {
       var ch = gpx.childNodes[c];
-      if (ch.nodeType === 1 && ch.localName === 'wpt') wptChildren.push(ch);
+      if (ch.nodeType === 1 && ch.localName === 'wpt') {
+        var wp = ptFromGpx(ch, c);
+        if (wp) waypoints.push(wp);
+        else rejected++;
+      }
     }
-    wptChildren.forEach(function (w) {
-      var p = ptFrom(w);
-      if (p) waypoints.push(p);
-    });
 
-    // tracks -> one line per segment
-    var tracks = [];
-    findAll(gpx, 'trk').forEach(function (trk) {
+    var lines = [];
+    var trkCount = 0;
+    var rteCount = 0;
+
+    findAll(gpx, 'trk').forEach(function (trk, ti) {
       var trkName = childText(trk, 'name');
       var segs = findAll(trk, 'trkseg');
+      var hadValid = false;
       segs.forEach(function (seg, si) {
         var pts = [];
-        findAll(seg, 'trkpt').forEach(function (tp) {
-          var p = ptFrom(tp);
+        var rawPts = findAll(seg, 'trkpt');
+        rawPts.forEach(function (tp, ri) {
+          var p = ptFromGpx(tp, ri);
           if (p) pts.push(p);
+          else rejected++;
         });
         if (pts.length) {
-          tracks.push({
+          hadValid = true;
+          lines.push(indexLine({
+            type: 'Track',
+            domKind: 'trkseg',
+            trkIdx: ti,
+            segIdx: si,
             name: trkName ? (segs.length > 1 ? trkName + ' (seg ' + (si + 1) + ')' : trkName) : 'Track',
             points: pts
+          }));
+        }
+      });
+      if (hadValid) trkCount++;
+    });
+
+    findAll(gpx, 'rte').forEach(function (rte, ri) {
+      var pts = [];
+      findAll(rte, 'rtept').forEach(function (rp, pi) {
+        var p = ptFromGpx(rp, pi);
+        if (p) pts.push(p);
+        else rejected++;
+      });
+      if (pts.length) {
+        rteCount++;
+        lines.push(indexLine({
+          type: 'Route',
+          domKind: 'rte',
+          rteIdx: ri,
+          name: childText(rte, 'name') || 'Route',
+          points: pts
+        }));
+      }
+    });
+
+    return {
+      format: 'gpx',
+      doc: doc,
+      waypoints: waypoints,
+      lines: lines,
+      trkCount: trkCount,
+      rteCount: rteCount,
+      rejected: rejected
+    };
+  }
+
+  function parseKml(doc) {
+    var waypoints = [];
+    var lines = [];
+    var trkCount = 0;
+    var rejected = 0;
+
+    function parseCoordTriplets(text) {
+      var pts = [];
+      var toks = (text || '').trim().split(/\s+/);
+      for (var i = 0; i < toks.length; i++) {
+        if (!toks[i]) continue;
+        var parts = toks[i].split(',');
+        if (parts.length < 2) { rejected++; continue; }
+        var lon = strictNum(parts[0]);
+        var lat = strictNum(parts[1]);
+        if (!validCoord(lat, lon)) { rejected++; continue; }
+        var ele = parts.length > 2 ? strictNum(parts[2]) : null;
+        pts.push({
+          lat: lat, lon: lon,
+          ele: ele, eleRaw: ele !== null ? String(ele) : '',
+          time: '', name: '', desc: '', rawIdx: pts.length
+        });
+      }
+      return pts;
+    }
+
+    findAll(doc, 'Placemark').forEach(function (pm) {
+      var name = childText(pm, 'name') || 'KML feature';
+      var desc = childText(pm, 'description');
+      var pmSegs = [];
+
+      findAll(pm, 'LineString').concat(findAll(pm, 'LinearRing')).forEach(function (geom) {
+        var coordEl = findAll(geom, 'coordinates')[0];
+        if (!coordEl) return;
+        var pts = parseCoordTriplets(coordEl.textContent);
+        if (pts.length) pmSegs.push(pts);
+      });
+
+      findAll(pm, 'Track').forEach(function (gxTrack) {
+        var whens = findAll(gxTrack, 'when');
+        var coords = findAll(gxTrack, 'coord');
+        var pts = [];
+        for (var i = 0; i < coords.length; i++) {
+          var parts = (coords[i].textContent || '').trim().split(/\s+/);
+          if (parts.length < 2) { rejected++; continue; }
+          var lon = strictNum(parts[0]);
+          var lat = strictNum(parts[1]);
+          if (!validCoord(lat, lon)) { rejected++; continue; }
+          var ele = parts.length > 2 ? strictNum(parts[2]) : null;
+          var time = whens[i] ? (whens[i].textContent || '').trim() : '';
+          pts.push({
+            lat: lat, lon: lon,
+            ele: ele, eleRaw: ele !== null ? String(ele) : '',
+            time: time, name: '', desc: '', rawIdx: pts.length
           });
+        }
+        if (pts.length) pmSegs.push(pts);
+      });
+
+      if (pmSegs.length) {
+        trkCount++;
+        pmSegs.forEach(function (pts, si) {
+          lines.push(indexLine({
+            type: 'Track',
+            domKind: 'kml',
+            name: pmSegs.length > 1 ? name + ' (seg ' + (si + 1) + ')' : name,
+            points: pts
+          }));
+        });
+      }
+
+      findAll(pm, 'Point').forEach(function (pt) {
+        var coordEl = findAll(pt, 'coordinates')[0];
+        if (!coordEl) return;
+        var pts = parseCoordTriplets(coordEl.textContent);
+        if (pts.length) {
+          var p = pts[0];
+          p.name = name;
+          p.desc = desc;
+          waypoints.push(p);
         }
       });
     });
 
-    // routes -> one line each
-    var routes = [];
-    findAll(gpx, 'rte').forEach(function (rte) {
-      var pts = [];
-      findAll(rte, 'rtept').forEach(function (rp) {
-        var p = ptFrom(rp);
-        if (p) pts.push(p);
-      });
-      if (pts.length) {
-        routes.push({ name: childText(rte, 'name') || 'Route', points: pts });
-      }
-    });
-
-    return { waypoints: waypoints, tracks: tracks, routes: routes };
+    return {
+      format: 'kml',
+      doc: null,
+      waypoints: waypoints,
+      lines: lines,
+      trkCount: trkCount,
+      rteCount: 0,
+      rejected: rejected
+    };
   }
 
-  // ---- build KML --------------------------------------------------------
+  function parseFileText(text) {
+    var doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) {
+      throw new Error('That file is not valid XML.');
+    }
+    if (findAll(doc, 'gpx').length) return parseGpx(doc);
+    if (findAll(doc, 'kml').length) return parseKml(doc);
+    throw new Error("No <gpx> or <kml> root found - this doesn't look like a GPX or KML file.");
+  }
 
-  function buildKml(model, docName) {
+  // ---- trimming + RDP simplification ------------------------------------
+
+  // iterative Ramer-Douglas-Peucker returning sorted indices into `pts`
+  function rdpIndices(pts, start, end, tolM) {
+    var len = end - start + 1;
+    if (tolM <= 0 || len <= 2) return null; // null means contiguous [start..end]
+
+    var midLat = (pts[start].lat + pts[end].lat) / 2;
+    var mPerLat = 111132.954;
+    var mPerLon = 111319.488 * Math.cos(midLat * Math.PI / 180);
+    var tolSq = tolM * tolM;
+
+    var keep = new Uint8Array(len);
+    keep[0] = 1;
+    keep[len - 1] = 1;
+    var stack = [[0, len - 1]];
+
+    while (stack.length) {
+      var seg = stack.pop();
+      var a = seg[0], b = seg[1];
+      var pa = pts[start + a], pb = pts[start + b];
+      var ax = pa.lon * mPerLon, ay = pa.lat * mPerLat;
+      var bx = pb.lon * mPerLon, by = pb.lat * mPerLat;
+      var dx = bx - ax, dy = by - ay;
+      var lenSq = dx * dx + dy * dy;
+
+      var maxD = -1, maxIdx = -1;
+      for (var i = a + 1; i < b; i++) {
+        var p = pts[start + i];
+        var px = p.lon * mPerLon, py = p.lat * mPerLat;
+        var dSq;
+        if (lenSq === 0) {
+          var ex = px - ax, ey = py - ay;
+          dSq = ex * ex + ey * ey;
+        } else {
+          var t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+          if (t < 0) t = 0;
+          else if (t > 1) t = 1;
+          var cx = ax + t * dx - px;
+          var cy = ay + t * dy - py;
+          dSq = cx * cx + cy * cy;
+        }
+        if (dSq > maxD) { maxD = dSq; maxIdx = i; }
+      }
+      if (maxD > tolSq && maxIdx !== -1) {
+        keep[maxIdx] = 1;
+        stack.push([a, maxIdx], [maxIdx, b]);
+      }
+    }
+
+    var out = [];
+    for (var k = 0; k < len; k++) {
+      if (keep[k]) out.push(start + k);
+    }
+    return out;
+  }
+
+  function keptSlice(lineIdx) {
+    var ln = origModel.lines[lineIdx];
+    var t = trims[lineIdx];
+    var tol = SIMPLIFY_STEPS[simplifyStep];
+    var idxs = rdpIndices(ln.points, t.start, t.end, tol);
+    if (!idxs) {
+      return { start: t.start, end: t.end, idxs: null, count: t.end - t.start + 1 };
+    }
+    return { start: t.start, end: t.end, idxs: idxs, count: idxs.length };
+  }
+
+  function slicePoints(ln, sl) {
+    if (!sl.idxs) return ln.points.slice(sl.start, sl.end + 1);
+    var out = new Array(sl.idxs.length);
+    for (var i = 0; i < sl.idxs.length; i++) out[i] = ln.points[sl.idxs[i]];
+    return out;
+  }
+
+  function isTrimmed() {
+    return trims.some(function (t, i) {
+      return t.start > 0 || t.end < origModel.lines[i].points.length - 1;
+    });
+  }
+
+  function isSimplified() {
+    return simplifyStep > 0;
+  }
+
+  function exportSuffix() {
+    var t = isTrimmed(), s = isSimplified();
+    if (t && s) return '-edited';
+    if (t) return '-trimmed';
+    if (s) return '-simplified';
+    return '';
+  }
+
+  // ---- build KML / build GPX --------------------------------------------
+
+  function buildKml(docName) {
     var L = [];
     L.push('<?xml version="1.0" encoding="UTF-8"?>');
     L.push('<kml xmlns="http://www.opengis.net/kml/2.2">');
     L.push('<Document>');
     L.push('  <name>' + escapeXml(docName) + '</name>');
 
-    // styles
     L.push('  <Style id="line">');
     L.push('    <LineStyle><color>ff224edd</color><width>3.2</width></LineStyle>');
     L.push('  </Style>');
@@ -695,22 +1160,22 @@
     L.push('    </IconStyle>');
     L.push('  </Style>');
 
-    function placemarkLine(feat) {
+    function placemarkLine(name, pts) {
       L.push('  <Placemark>');
-      L.push('    <name>' + escapeXml(feat.name) + '</name>');
+      L.push('    <name>' + escapeXml(name) + '</name>');
       L.push('    <styleUrl>#line</styleUrl>');
       L.push('    <LineString>');
       L.push('      <tessellate>1</tessellate>');
       L.push('      <coordinates>');
-      L.push('        ' + feat.points.map(coordStr).join(' '));
+      L.push('        ' + pts.map(coordStr).join(' '));
       L.push('      </coordinates>');
       L.push('    </LineString>');
       L.push('  </Placemark>');
     }
 
-    if (model.waypoints.length) {
+    if (origModel.waypoints.length) {
       L.push('  <Folder><name>Waypoints</name>');
-      model.waypoints.forEach(function (p) {
+      origModel.waypoints.forEach(function (p) {
         L.push('    <Placemark>');
         L.push('      <name>' + escapeXml(p.name || 'Waypoint') + '</name>');
         if (p.desc) L.push('      <description>' + escapeXml(p.desc) + '</description>');
@@ -721,15 +1186,22 @@
       L.push('  </Folder>');
     }
 
-    if (model.tracks.length) {
+    var trackLines = [], routeLines = [];
+    origModel.lines.forEach(function (ln, i) {
+      var pts = slicePoints(ln, keptSlice(i));
+      if (ln.type === 'Route') routeLines.push({ name: ln.name, pts: pts });
+      else trackLines.push({ name: ln.name, pts: pts });
+    });
+
+    if (trackLines.length) {
       L.push('  <Folder><name>Tracks</name>');
-      model.tracks.forEach(placemarkLine);
+      trackLines.forEach(function (f) { placemarkLine(f.name, f.pts); });
       L.push('  </Folder>');
     }
 
-    if (model.routes.length) {
+    if (routeLines.length) {
       L.push('  <Folder><name>Routes</name>');
-      model.routes.forEach(placemarkLine);
+      routeLines.forEach(function (f) { placemarkLine(f.name, f.pts); });
       L.push('  </Folder>');
     }
 
@@ -738,15 +1210,66 @@
     return L.join('\n');
   }
 
-  // ---- build GPX ---------------------------------------------------------
+  // lossless GPX export: clones the original GPX DOM and prunes only removed points
+  function buildGpxFromDom() {
+    var outDoc = origModel.doc.cloneNode(true);
+    var gpx = findAll(outDoc, 'gpx')[0];
 
-  function buildGpx(model, docName) {
+    // prune any invalid top-level waypoints
+    var validWptIdx = Object.create(null);
+    origModel.waypoints.forEach(function (w) { validWptIdx[w.rawIdx] = true; });
+    var toRemove = [];
+    for (var c = 0; c < gpx.childNodes.length; c++) {
+      var ch = gpx.childNodes[c];
+      if (ch.nodeType === 1 && ch.localName === 'wpt' && !validWptIdx[c]) {
+        toRemove.push(ch);
+      }
+    }
+    toRemove.forEach(function (n) { n.parentNode.removeChild(n); });
+
+    var trks = findAll(gpx, 'trk');
+    var rtes = findAll(gpx, 'rte');
+
+    origModel.lines.forEach(function (ln, i) {
+      var sl = keptSlice(i);
+      var keptRaw = Object.create(null);
+      if (!sl.idxs) {
+        for (var k = sl.start; k <= sl.end; k++) keptRaw[ln.points[k].rawIdx] = true;
+      } else {
+        for (var j = 0; j < sl.idxs.length; j++) keptRaw[ln.points[sl.idxs[j]].rawIdx] = true;
+      }
+
+      var rawNodes;
+      if (ln.domKind === 'trkseg') {
+        var seg = findAll(trks[ln.trkIdx], 'trkseg')[ln.segIdx];
+        rawNodes = findAll(seg, 'trkpt');
+      } else {
+        rawNodes = findAll(rtes[ln.rteIdx], 'rtept');
+      }
+
+      for (var r = rawNodes.length - 1; r >= 0; r--) {
+        if (!keptRaw[r]) {
+          var node = rawNodes[r];
+          if (node.parentNode) node.parentNode.removeChild(node);
+        }
+      }
+    });
+
+    var xml = new XMLSerializer().serializeToString(outDoc);
+    if (!/^<\?xml\b/i.test(xml)) {
+      xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + xml;
+    }
+    return xml;
+  }
+
+  // fallback GPX builder (for KML input) following strict GPX 1.1 order: metadata, wpt, rte, trk
+  function buildGpxFresh(docName) {
     var L = [];
 
     function pointTag(tag, p, indent) {
       var open = indent + '<' + tag + ' lat="' + p.lat + '" lon="' + p.lon + '">';
       var inner = [];
-      if (p.ele !== '' && p.ele != null) inner.push('<ele>' + escapeXml(p.ele) + '</ele>');
+      if (p.ele !== null && isFinite(p.ele)) inner.push('<ele>' + escapeXml(p.eleRaw || p.ele) + '</ele>');
       if (p.time) inner.push('<time>' + escapeXml(p.time) + '</time>');
       if (p.name) inner.push('<name>' + escapeXml(p.name) + '</name>');
       if (p.desc) inner.push('<desc>' + escapeXml(p.desc) + '</desc>');
@@ -761,73 +1284,65 @@
     L.push('<gpx version="1.1" creator="GPXkit" xmlns="http://www.topografix.com/GPX/1/1">');
     L.push('  <metadata><name>' + escapeXml(docName) + '</name></metadata>');
 
-    model.waypoints.forEach(function (p) { pointTag('wpt', p, '  '); });
+    origModel.waypoints.forEach(function (p) { pointTag('wpt', p, '  '); });
 
-    model.tracks.forEach(function (t) {
-      L.push('  <trk>');
-      L.push('    <name>' + escapeXml(t.name) + '</name>');
-      L.push('    <trkseg>');
-      t.points.forEach(function (p) { pointTag('trkpt', p, '      '); });
-      L.push('    </trkseg>');
-      L.push('  </trk>');
+    origModel.lines.forEach(function (ln, i) {
+      if (ln.type !== 'Route') return;
+      var pts = slicePoints(ln, keptSlice(i));
+      L.push('  <rte>');
+      L.push('    <name>' + escapeXml(ln.name) + '</name>');
+      pts.forEach(function (p) { pointTag('rtept', p, '    '); });
+      L.push('  </rte>');
     });
 
-    model.routes.forEach(function (r) {
-      L.push('  <rte>');
-      L.push('    <name>' + escapeXml(r.name) + '</name>');
-      r.points.forEach(function (p) { pointTag('rtept', p, '    '); });
-      L.push('  </rte>');
+    origModel.lines.forEach(function (ln, i) {
+      if (ln.type !== 'Track') return;
+      var pts = slicePoints(ln, keptSlice(i));
+      L.push('  <trk>');
+      L.push('    <name>' + escapeXml(ln.name) + '</name>');
+      L.push('    <trkseg>');
+      pts.forEach(function (p) { pointTag('trkpt', p, '      '); });
+      L.push('    </trkseg>');
+      L.push('  </trk>');
     });
 
     L.push('</gpx>');
     return L.join('\n');
   }
 
-  // ---- trimming ----------------------------------------------------------
-
-  // all line features (tracks then routes) as a flat, stable list
-  function getLines(model) {
-    var out = [];
-    model.tracks.forEach(function (t) { out.push({ type: 'Track', feat: t }); });
-    model.routes.forEach(function (r) { out.push({ type: 'Route', feat: r }); });
-    return out;
+  function buildGpx(docName) {
+    if (origModel.format === 'gpx' && origModel.doc) {
+      return buildGpxFromDom();
+    }
+    return buildGpxFresh(docName);
   }
 
-  function trimmedModel() {
-    var tm = { waypoints: origModel.waypoints, tracks: [], routes: [] };
-    getLines(origModel).forEach(function (ln, i) {
-      var t = trims[i];
-      var f = { name: ln.feat.name, points: ln.feat.points.slice(t.start, t.end + 1) };
-      (ln.type === 'Track' ? tm.tracks : tm.routes).push(f);
-    });
-    return tm;
-  }
-
-  function isTrimmed() {
-    var lines = getLines(origModel);
-    return trims.some(function (t, i) {
-      return t.start > 0 || t.end < lines[i].feat.points.length - 1;
-    });
-  }
-
-  // ---- stats + preview --------------------------------------------------
-
-  function totalDistance(model) {
-    var d = 0;
-    var lines = model.tracks.concat(model.routes);
-    lines.forEach(function (ln) {
-      for (var i = 1; i < ln.points.length; i++) {
-        d += haversine(ln.points[i - 1], ln.points[i]);
-      }
-    });
-    return d; // metres
-  }
+  // ---- stats & formatting -----------------------------------------------
 
   function fmtDist(m) {
-    if (m <= 0) return { v: '0', u: 'km · WGS84' };
-    if (m < 1000) return { v: Math.round(m).toString(), u: 'm · WGS84' };
+    if (units === 'imperial') {
+      if (m <= 0) return { v: '0', u: 'mi' };
+      var ft = m * 3.28084;
+      if (ft < 1000) return { v: Math.round(ft).toString(), u: 'ft' };
+      var mi = m / 1609.344;
+      return { v: mi < 100 ? mi.toFixed(1) : Math.round(mi).toString(), u: 'mi' };
+    }
+    if (m <= 0) return { v: '0', u: 'km' };
+    if (m < 1000) return { v: Math.round(m).toString(), u: 'm' };
     var km = m / 1000;
-    return { v: km < 100 ? km.toFixed(1) : Math.round(km).toString(), u: 'km · WGS84' };
+    return { v: km < 100 ? km.toFixed(1) : Math.round(km).toString(), u: 'km' };
+  }
+
+  function fmtElev(m) {
+    if (m == null || !isFinite(m)) return '–';
+    if (units === 'imperial') return Math.round(m * 3.28084).toLocaleString('en-US') + ' ft';
+    return Math.round(m).toLocaleString('en-US') + ' m';
+  }
+
+  function fmtGain(m) {
+    if (m == null || !isFinite(m)) return '–';
+    if (units === 'imperial') return '+' + Math.round(m * 3.28084).toLocaleString('en-US');
+    return '+' + Math.round(m).toLocaleString('en-US');
   }
 
   function fmtTime(iso) {
@@ -836,18 +1351,6 @@
     if (isNaN(d.getTime())) return '';
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
       ' · ' + d.toLocaleTimeString(undefined, { hour12: false });
-  }
-
-  // summed first-to-last point duration of every line that carries timestamps
-  function totalDuration(model) {
-    var ms = 0, any = false;
-    model.tracks.concat(model.routes).forEach(function (ln) {
-      if (ln.points.length < 2) return;
-      var a = Date.parse(ln.points[0].time || '');
-      var b = Date.parse(ln.points[ln.points.length - 1].time || '');
-      if (isFinite(a) && isFinite(b) && b > a) { ms += b - a; any = true; }
-    });
-    return any ? ms : null;
   }
 
   function fmtDur(ms) {
@@ -859,103 +1362,318 @@
     return s + 's';
   }
 
-  function drawPreview(model, kept) {
-    // bbox always spans the ORIGINAL data so the frame stays put while trimming
-    var lines = model.tracks.concat(model.routes);
-    var keptLines = kept ? kept.tracks.concat(kept.routes) : lines;
-    var allPts = [];
-    lines.forEach(function (ln) { allPts = allPts.concat(ln.points); });
-    var wpts = model.waypoints;
-    var bboxPts = allPts.concat(wpts);
+  function fmtPts(n) { return n.toLocaleString('en-US'); }
 
-    if (!bboxPts.length) {
-      canvasEl.innerHTML = '<span class="empty">No coordinates to plot</span>';
-      return;
+  function computeStats(slices) {
+    var dist = 0, origDist = 0;
+    var gain = 0, anyEle = false;
+    var durMs = 0, anyDur = false;
+    var origPts = 0, keptPts = 0;
+
+    origModel.lines.forEach(function (ln, i) {
+      var sl = slices[i];
+      var n = ln.points.length;
+      origPts += n;
+      keptPts += sl.count;
+      origDist += ln.cumDist[n - 1];
+
+      if (!sl.idxs) {
+        dist += ln.cumDist[sl.end] - ln.cumDist[sl.start];
+        if (ln.hasEle) {
+          anyEle = true;
+          gain += ln.cumGain[sl.end] - ln.cumGain[sl.start];
+        }
+      } else {
+        var prev = ln.points[sl.idxs[0]];
+        var refEle = (prev.ele !== null && isFinite(prev.ele)) ? prev.ele : null;
+        if (refEle !== null) anyEle = true;
+        for (var k = 1; k < sl.idxs.length; k++) {
+          var p = ln.points[sl.idxs[k]];
+          dist += haversine(prev, p);
+          if (p.ele !== null && isFinite(p.ele)) {
+            anyEle = true;
+            if (refEle === null) refEle = p.ele;
+            else if (p.ele - refEle >= 2) { gain += p.ele - refEle; refEle = p.ele; }
+            else if (refEle - p.ele >= 2) { refEle = p.ele; }
+          }
+          prev = p;
+        }
+      }
+
+      if (sl.count >= 2) {
+        var first = ln.points[sl.start];
+        var last = ln.points[sl.end];
+        var a = Date.parse(first.time || '');
+        var b = Date.parse(last.time || '');
+        if (isFinite(a) && isFinite(b) && b > a) { durMs += b - a; anyDur = true; }
+      }
+    });
+
+    return {
+      dist: dist,
+      origDist: origDist,
+      gain: anyEle ? gain : null,
+      durMs: anyDur ? durMs : null,
+      origPts: origPts,
+      keptPts: keptPts
+    };
+  }
+
+  // ---- SVG preview (persistent DOM, fast updates) -----------------------
+
+  function px(p) { return proj.offX + (p.lon - proj.minLon) * proj.lonScale * proj.scale; }
+  function py(p) { return proj.offY + (proj.maxLat - p.lat) * proj.scale; }
+
+  // decimate a slice of points to at most maxN for fast SVG path rendering
+  function pathForRange(pts, start, end, idxs, maxN) {
+    var count = idxs ? idxs.length : (end - start + 1);
+    if (count < 2) return '';
+    var step = count > maxN ? (count - 1) / (maxN - 1) : 1;
+    var parts = [];
+    if (step === 1) {
+      for (var i = 0; i < count; i++) {
+        var p = pts[idxs ? idxs[i] : (start + i)];
+        parts.push((i ? 'L' : 'M') + px(p).toFixed(1) + ' ' + py(p).toFixed(1));
+      }
+    } else {
+      for (var s = 0; s < maxN; s++) {
+        var idx = s === maxN - 1 ? count - 1 : Math.round(s * step);
+        var pt = pts[idxs ? idxs[idx] : (start + idx)];
+        parts.push((s ? 'L' : 'M') + px(pt).toFixed(1) + ' ' + py(pt).toFixed(1));
+      }
     }
+    return parts.join(' ');
+  }
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function initPreview() {
+    svgRefs = null;
+    proj = null;
 
     var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
-    bboxPts.forEach(function (p) {
+    var any = false;
+    origModel.lines.forEach(function (ln) {
+      for (var i = 0; i < ln.points.length; i++) {
+        var p = ln.points[i];
+        any = true;
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lon < minLon) minLon = p.lon;
+        if (p.lon > maxLon) maxLon = p.lon;
+      }
+    });
+    origModel.waypoints.forEach(function (p) {
+      any = true;
       if (p.lat < minLat) minLat = p.lat;
       if (p.lat > maxLat) maxLat = p.lat;
       if (p.lon < minLon) minLon = p.lon;
       if (p.lon > maxLon) maxLon = p.lon;
     });
 
-    var W = VW, H = VH, pad = 28;
+    if (!any) {
+      canvasEl.innerHTML = '<span class="empty">No coordinates to plot</span>';
+      return;
+    }
+
+    var pad = 28;
     var spanLat = (maxLat - minLat) || 0.0001;
     var spanLon = (maxLon - minLon) || 0.0001;
-    // correct for longitude compression by latitude so the track isn't distorted
     var midLat = (minLat + maxLat) / 2;
     var lonScale = Math.cos(midLat * Math.PI / 180) || 1;
     var spanLonAdj = spanLon * lonScale;
-
-    var scale = Math.min((W - pad * 2) / spanLonAdj, (H - pad * 2) / spanLat);
+    var scale = Math.min((VW - pad * 2) / spanLonAdj, (VH - pad * 2) / spanLat);
     var drawW = spanLonAdj * scale, drawH = spanLat * scale;
-    var offX = (W - drawW) / 2, offY = (H - drawH) / 2;
 
-    function px(p) { return offX + (p.lon - minLon) * lonScale * scale; }
-    function py(p) { return offY + (maxLat - p.lat) * scale; } // invert Y
+    proj = {
+      minLat: minLat, maxLat: maxLat, minLon: minLon,
+      lonScale: lonScale, scale: scale,
+      offX: (VW - drawW) / 2, offY: (VH - drawH) / 2
+    };
 
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" aria-label="Track preview">';
-
-    function pathFor(pts) {
-      return pts.map(function (p, i) {
-        return (i ? 'L' : 'M') + px(p).toFixed(1) + ' ' + py(p).toFixed(1);
-      }).join(' ');
-    }
-
-    // markers carry base sizes in data attrs so applyView can keep them a
-    // constant screen size at any zoom
-    function dot(p, r, fill, sw, strokeColor) {
-      return '<circle cx="' + px(p).toFixed(1) + '" cy="' + py(p).toFixed(1) +
-        '" r="' + r + '" data-r="' + r + '" fill="' + fill + '"' +
-        (sw ? ' stroke="' + (strokeColor || '#E7DDC8') + '" stroke-width="' + sw + '" data-sw="' + sw + '"' : '') + '/>';
-    }
-
-    // full original lines, faint + dashed: the part being trimmed away shows through
-    lines.forEach(function (ln) {
-      if (ln.points.length < 2) return;
-      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    var svg = svgEl('svg', {
+      viewBox: '0 0 ' + VW + ' ' + VH,
+      preserveAspectRatio: 'xMidYMid meet',
+      'aria-label': 'Track preview'
     });
 
-    // kept portion, solid
-    keptLines.forEach(function (ln) {
-      if (ln.points.length < 2) return;
-      svg += '<path d="' + pathFor(ln.points) + '" fill="none" stroke="var(--blaze)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
-    });
+    var gOrig = svgEl('g', {});
+    var gKept = svgEl('g', {});
+    var gPts  = svgEl('g', {});
+    var gEnds = svgEl('g', {});
+    var gWpts = svgEl('g', {});
 
-    // individual points of the line selected in the trim tool, so you can see
-    // exactly where a cut lands when zoomed in
-    var selIdx = parseInt(trimLineEl.value, 10) || 0;
-    var sel = keptLines[selIdx];
-    if (sel && sel.points.length > 2 && sel.points.length <= 8000) {
-      sel.points.slice(1, -1).forEach(function (p) {
-        svg += dot(p, 1.7, '#E7DDC8', 0.9, 'var(--blaze)');
+    var keptPaths = [];
+    var endDots = [];
+
+    origModel.lines.forEach(function (ln) {
+      if (ln.points.length >= 2) {
+        gOrig.appendChild(svgEl('path', {
+          d: pathForRange(ln.points, 0, ln.points.length - 1, null, 2000),
+          fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': '1.6',
+          'stroke-dasharray': '4 4', opacity: '0.4',
+          'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+          'vector-effect': 'non-scaling-stroke'
+        }));
+      }
+      var kp = svgEl('path', {
+        d: '', fill: 'none', stroke: 'var(--blaze)', 'stroke-width': '2.4',
+        'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+        'vector-effect': 'non-scaling-stroke'
       });
+      gKept.appendChild(kp);
+      keptPaths.push(kp);
+
+      var sDot = svgEl('circle', {
+        cx: '0', cy: '0', r: '4', 'data-r': '4',
+        fill: 'var(--contour)', stroke: '#E7DDC8', 'stroke-width': '1.5', 'data-sw': '1.5'
+      });
+      var eDot = svgEl('circle', {
+        cx: '0', cy: '0', r: '4', 'data-r': '4',
+        fill: 'var(--ink)', stroke: '#E7DDC8', 'stroke-width': '1.5', 'data-sw': '1.5'
+      });
+      gEnds.appendChild(sDot);
+      gEnds.appendChild(eDot);
+      endDots.push({ start: sDot, end: eDot });
+    });
+
+    origModel.waypoints.forEach(function (p) {
+      gWpts.appendChild(svgEl('circle', {
+        cx: px(p).toFixed(1), cy: py(p).toFixed(1),
+        r: '3.2', 'data-r': '3.2', fill: 'var(--blaze)',
+        stroke: '#E7DDC8', 'stroke-width': '1.5', 'data-sw': '1.5'
+      }));
+    });
+
+    svg.appendChild(gOrig);
+    svg.appendChild(gKept);
+    svg.appendChild(gPts);
+    svg.appendChild(gEnds);
+    svg.appendChild(gWpts);
+
+    canvasEl.innerHTML = '';
+    canvasEl.appendChild(svg);
+    svgRefs = { svg: svg, keptPaths: keptPaths, gPts: gPts, endDots: endDots };
+  }
+
+  function updatePreview(slices, includePointDots) {
+    if (!svgRefs || !proj) return;
+
+    origModel.lines.forEach(function (ln, i) {
+      var sl = slices[i];
+      svgRefs.keptPaths[i].setAttribute('d', pathForRange(ln.points, sl.start, sl.end, sl.idxs, 2000));
+      var pStart = ln.points[sl.start];
+      var pEnd = ln.points[sl.end];
+      svgRefs.endDots[i].start.setAttribute('cx', px(pStart).toFixed(1));
+      svgRefs.endDots[i].start.setAttribute('cy', py(pStart).toFixed(1));
+      svgRefs.endDots[i].end.setAttribute('cx', px(pEnd).toFixed(1));
+      svgRefs.endDots[i].end.setAttribute('cy', py(pEnd).toFixed(1));
+    });
+
+    if (includePointDots) {
+      svgRefs.gPts.innerHTML = '';
+      var selIdx = parseInt(trimLineEl.value, 10) || 0;
+      var ln = origModel.lines[selIdx];
+      var sl = slices[selIdx];
+      // only draw individual interior vertices when count is modest so interaction stays instant
+      if (ln && sl && sl.count > 2 && sl.count <= 600) {
+        var frag = document.createDocumentFragment();
+        for (var k = 1; k < sl.count - 1; k++) {
+          var pt = ln.points[sl.idxs ? sl.idxs[k] : (sl.start + k)];
+          frag.appendChild(svgEl('circle', {
+            cx: px(pt).toFixed(1), cy: py(pt).toFixed(1),
+            r: '1.7', 'data-r': '1.7', fill: '#E7DDC8',
+            stroke: 'var(--blaze)', 'stroke-width': '0.9', 'data-sw': '0.9'
+          }));
+        }
+        svgRefs.gPts.appendChild(frag);
+      }
     }
 
-    // start / end dots on the kept portion
-    keptLines.forEach(function (ln) {
-      if (!ln.points.length) return;
-      svg += dot(ln.points[0], 4, 'var(--contour)', 1.5);
-      svg += dot(ln.points[ln.points.length - 1], 4, 'var(--ink)', 1.5);
-    });
-
-    // waypoints
-    wpts.forEach(function (p) {
-      svg += dot(p, 3.2, 'var(--blaze)', 1.5);
-    });
-
-    svg += '</svg>';
-    canvasEl.innerHTML = svg;
     applyView();
+  }
+
+  // ---- elevation profile ------------------------------------------------
+
+  function drawElevation(selIdx, sl) {
+    var ln = origModel.lines[selIdx];
+    if (!ln || !ln.hasEle || ln.points.length < 2) {
+      elevWrap.classList.remove('show');
+      return;
+    }
+    elevWrap.classList.add('show');
+
+    var W = 640, H = 82, padT = 8, padB = 8;
+    var minE = ln.minEle, maxE = ln.maxEle;
+    var spanE = (maxE - minE) || 1;
+    var pts = ln.points;
+    var totalD = ln.cumDist[pts.length - 1] || (pts.length - 1);
+    var useIdxX = ln.cumDist[pts.length - 1] <= 0;
+
+    function ex(i) {
+      var frac = useIdxX ? i / (pts.length - 1) : ln.cumDist[i] / totalD;
+      return frac * W;
+    }
+    function ey(ele) {
+      return padT + (1 - (ele - minE) / spanE) * (H - padT - padB);
+    }
+
+    function buildElevPath(fromIdx, toIdx, maxSamples) {
+      var len = toIdx - fromIdx + 1;
+      var step = len > maxSamples ? (len - 1) / (maxSamples - 1) : 1;
+      var d = [], firstX = null, lastX = null;
+      var count = step === 1 ? len : maxSamples;
+      for (var s = 0; s < count; s++) {
+        var i = step === 1 ? (fromIdx + s) : (s === count - 1 ? toIdx : Math.round(fromIdx + s * step));
+        var e = pts[i].ele;
+        if (e === null || !isFinite(e)) continue;
+        var x = ex(i).toFixed(1), y = ey(e).toFixed(1);
+        if (firstX === null) firstX = x;
+        lastX = x;
+        d.push((d.length ? 'L' : 'M') + x + ' ' + y);
+      }
+      return { line: d.join(' '), firstX: firstX, lastX: lastX };
+    }
+
+    var full = buildElevPath(0, pts.length - 1, 260);
+    var kept = buildElevPath(sl.start, sl.end, 260);
+    var sx = ex(sl.start).toFixed(1);
+    var exPos = ex(sl.end).toFixed(1);
+
+    var areaPath = kept.line && kept.firstX !== null
+      ? kept.line + ' L' + kept.lastX + ' ' + (H - padB) + ' L' + kept.firstX + ' ' + (H - padB) + ' Z'
+      : '';
+
+    var html = '';
+    if (full.line) {
+      html += '<path d="' + full.line + '" fill="none" stroke="var(--ink-soft)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.45"/>';
+    }
+    if (areaPath) {
+      html += '<path d="' + areaPath + '" fill="var(--blaze)" opacity="0.16"/>';
+    }
+    if (kept.line) {
+      html += '<path d="' + kept.line + '" fill="none" stroke="var(--blaze)" stroke-width="1.8" stroke-linejoin="round"/>';
+    }
+    html += '<line x1="' + sx + '" y1="0" x2="' + sx + '" y2="' + H + '" stroke="var(--contour)" stroke-width="1.5"/>';
+    html += '<line x1="' + exPos + '" y1="0" x2="' + exPos + '" y2="' + H + '" stroke="var(--ink)" stroke-width="1.5"/>';
+
+    elevSvg.innerHTML = html;
+
+    var keptGain = ln.cumGain[sl.end] - ln.cumGain[sl.start];
+    var keptLoss = ln.cumLoss[sl.end] - ln.cumLoss[sl.start];
+    elevMeta.textContent = fmtElev(minE) + ' – ' + fmtElev(maxE) +
+      ' · +' + fmtElev(keptGain) + ' / -' + fmtElev(keptLoss);
   }
 
   // ---- zoom / pan --------------------------------------------------------
 
   function applyView() {
-    var svg = canvasEl.querySelector('svg');
-    if (!svg) return;
+    if (!svgRefs) return;
+    var svg = svgRefs.svg;
     var z = view ? view.z : 1;
     var x = view ? view.cx - VW / 2 / z : 0;
     var y = view ? view.cy - VH / 2 / z : 0;
@@ -972,12 +1690,10 @@
   }
 
   function zoomBy(factor, anchor) {
-    // anchor: {fx, fy} fractions of the viewport the zoom centres on (default middle)
     var cur = view || { z: 1, cx: VW / 2, cy: VH / 2 };
     var z2 = Math.min(400, Math.max(1, cur.z * factor));
     if (z2 === 1) { view = null; applyView(); return; }
     var fx = anchor ? anchor.fx : 0.5, fy = anchor ? anchor.fy : 0.5;
-    // user-space point under the anchor stays put through the zoom
     var ux = cur.cx + (fx - 0.5) * VW / cur.z;
     var uy = cur.cy + (fy - 0.5) * VH / cur.z;
     view = { z: z2, cx: ux + (0.5 - fx) * VW / z2, cy: uy + (0.5 - fy) * VH / z2 };
@@ -987,7 +1703,7 @@
   // ---- flow -------------------------------------------------------------
 
   function showError(msg) {
-    errEl.innerHTML = '<b>Could not convert.</b> ' + escapeXml(msg);
+    errEl.innerHTML = '<b>Could not load file.</b> ' + escapeXml(msg);
     errEl.classList.add('show');
     resultEl.classList.remove('show');
   }
@@ -996,36 +1712,43 @@
 
   function handleFile(file) {
     clearError();
+    handoffHint.classList.remove('show');
     if (!file) return;
-    if (!/\.gpx$/i.test(file.name) && !/xml/i.test(file.type)) {
-      // allow it through but warn-ish; many GPX have generic types. Only hard-stop obvious mismatches.
-    }
     var reader = new FileReader();
     reader.onload = function (e) {
       try {
-        var model = parseGpx(e.target.result);
+        var model = parseFileText(e.target.result);
         var totalPts = model.waypoints.length +
-          model.tracks.reduce(function (a, t) { return a + t.points.length; }, 0) +
-          model.routes.reduce(function (a, r) { return a + r.points.length; }, 0);
+          model.lines.reduce(function (a, ln) { return a + ln.points.length; }, 0);
         if (totalPts === 0) {
-          throw new Error('No waypoints, track points, or route points were found.');
+          throw new Error('No valid waypoints, track points, or route points were found.');
         }
 
-        lastName = file.name.replace(/\.gpx$/i, '') || 'converted';
+        lastName = file.name.replace(/\.(gpx|kml)$/i, '') || 'converted';
         origModel = model;
         view = null;
-        trims = getLines(model).map(function (ln) {
-          return { start: 0, end: ln.feat.points.length - 1 };
+        simplifyStep = 0;
+        simplifySlider.value = '0';
+        trims = model.lines.map(function (ln) {
+          return { start: 0, end: ln.points.length - 1 };
         });
 
-        // fill UI
         srcNameEl.textContent = file.name;
         document.getElementById('sWpt').textContent = model.waypoints.length;
-        document.getElementById('sTrk').textContent = model.tracks.length;
-        document.getElementById('sRte').textContent = model.routes.length;
+        document.getElementById('sTrk').textContent = model.trkCount;
+        document.getElementById('sRte').textContent = model.rteCount;
+
+        if (model.rejected > 0) {
+          warnEl.textContent = 'Skipped ' + fmtPts(model.rejected) +
+            ' malformed or out-of-range coordinate' + (model.rejected === 1 ? '' : 's') + '.';
+          warnEl.classList.add('show');
+        } else {
+          warnEl.classList.remove('show');
+        }
 
         setupTrimUI();
-        refresh();
+        initPreview();
+        refresh(true);
         resultEl.classList.add('show');
         resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (err) {
@@ -1036,31 +1759,29 @@
     reader.readAsText(file);
   }
 
-  // ---- trim UI ----------------------------------------------------------
-
-  function fmtPts(n) { return n.toLocaleString('en-US'); }
+  // ---- trim + simplify UI -----------------------------------------------
 
   function selectedLine() {
-    return getLines(origModel)[parseInt(trimLineEl.value, 10) || 0];
+    return origModel.lines[parseInt(trimLineEl.value, 10) || 0];
   }
 
   function setupTrimUI() {
-    var lines = getLines(origModel);
     trimLineEl.innerHTML = '';
-    lines.forEach(function (ln, i) {
+    origModel.lines.forEach(function (ln, i) {
       var opt = document.createElement('option');
       opt.value = i;
-      opt.textContent = ln.type + ' - ' + ln.feat.name + ' (' + fmtPts(ln.feat.points.length) + ' pts)';
+      opt.textContent = ln.type + ' - ' + ln.name + ' (' + fmtPts(ln.points.length) + ' pts)';
       trimLineEl.appendChild(opt);
     });
-    trimmerEl.classList.toggle('show', lines.length > 0);
-    if (lines.length) syncSliders();
+    trimmerEl.classList.toggle('show', origModel.lines.length > 0);
+    if (origModel.lines.length) syncSliders();
   }
 
-  // point sliders at the currently selected line's trim state
   function syncSliders() {
     var i = parseInt(trimLineEl.value, 10) || 0;
-    var n = selectedLine().feat.points.length;
+    var ln = origModel.lines[i];
+    if (!ln) return;
+    var n = ln.points.length;
     var t = trims[i];
     trimStartEl.max = n - 1;
     trimEndEl.max = n - 1;
@@ -1068,56 +1789,101 @@
     trimEndEl.value = t.end;
     trimStartVal.textContent = 'pt ' + fmtPts(t.start + 1);
     trimEndVal.textContent = 'pt ' + fmtPts(t.end + 1);
-    var pts = selectedLine().feat.points;
-    trimStartTime.textContent = fmtTime(pts[t.start].time);
-    trimEndTime.textContent = fmtTime(pts[t.end].time);
+    trimStartTime.textContent = fmtTime(ln.points[t.start].time);
+    trimEndTime.textContent = fmtTime(ln.points[t.end].time);
   }
 
-  function onTrimInput(which) {
+  function setTrim(which, newVal) {
+    if (!origModel || !origModel.lines.length) return;
     var i = parseInt(trimLineEl.value, 10) || 0;
-    var n = selectedLine().feat.points.length;
+    var n = origModel.lines[i].points.length;
     var t = trims[i];
-    var v = parseInt(which === 'start' ? trimStartEl.value : trimEndEl.value, 10);
     if (which === 'start') {
-      t.start = Math.min(v, Math.max(0, t.end - 1)); // keep at least 2 points
+      t.start = Math.max(0, Math.min(newVal, Math.max(0, t.end - 1)));
     } else {
-      t.end = Math.max(v, Math.min(n - 1, t.start + 1));
+      t.end = Math.min(n - 1, Math.max(newVal, Math.min(n - 1, t.start + 1)));
     }
     syncSliders();
-    refresh();
+    refresh(false);
   }
 
-  // redraw preview, distance, and the trim note from the current trim state
-  function refresh() {
-    var tm = trimmedModel();
-    var dist = fmtDist(totalDistance(tm));
-    document.getElementById('sDist').textContent = dist.v;
-    document.getElementById('unit').textContent = dist.u;
-    document.getElementById('sTime').textContent = fmtDur(totalDuration(tm));
-    drawPreview(origModel, tm);
+  function nudgeTrim(which, delta) {
+    if (!origModel || !origModel.lines.length) return;
+    var i = parseInt(trimLineEl.value, 10) || 0;
+    var t = trims[i];
+    setTrim(which, (which === 'start' ? t.start : t.end) + delta);
+    refresh(true);
+  }
 
-    if (isTrimmed()) {
-      var origPts = 0, keptPts = 0;
-      getLines(origModel).forEach(function (ln) { origPts += ln.feat.points.length; });
-      getLines(tm).forEach(function (ln) { keptPts += ln.feat.points.length; });
-      var cutM = totalDistance(origModel) - totalDistance(tm);
-      var cut = fmtDist(cutM);
-      trimNoteEl.innerHTML = 'Keeping ' + fmtPts(keptPts) + ' of ' + fmtPts(origPts) +
-        ' points · <b>' + cut.v + ' ' + cut.u.split(' ')[0] + ' trimmed</b>';
+  function refresh(includePointDots) {
+    if (!origModel) return;
+    var slices = origModel.lines.map(function (_, i) { return keptSlice(i); });
+    var st = computeStats(slices);
+
+    var dist = fmtDist(st.dist);
+    document.getElementById('sDist').textContent = dist.v;
+    document.getElementById('lDist').textContent = 'Distance (' + dist.u + ')';
+    document.getElementById('sGain').textContent = fmtGain(st.gain);
+    document.getElementById('lGain').textContent = 'Elev. Gain (' + (units === 'imperial' ? 'ft' : 'm') + ')';
+    document.getElementById('sTime').textContent = fmtDur(st.durMs);
+    unitFooter.textContent = (units === 'imperial' ? 'mi · ft' : 'km · m') + ' · WGS84';
+
+    var tol = SIMPLIFY_STEPS[simplifyStep];
+    if (tol === 0) {
+      simplifyVal.textContent = 'Off';
+      simplifyNote.textContent = '';
     } else {
-      trimNoteEl.textContent = 'Drag the sliders to cut extra points off either end.';
+      simplifyVal.textContent = units === 'imperial'
+        ? Math.round(tol * 3.28084) + ' ft tol'
+        : tol + ' m tol';
+      var trimmedTotal = origModel.lines.reduce(function (_, ln, i) {
+        return _ + (trims[i].end - trims[i].start + 1);
+      }, 0);
+      var rawPct = trimmedTotal > 0 ? Math.round((1 - st.keptPts / trimmedTotal) * 100) : 0;
+      var pct = st.keptPts > 0 && rawPct >= 100 ? 99 : rawPct;
+      simplifyNote.textContent = '-' + pct + '% pts';
+    }
+
+    updatePreview(slices, includePointDots);
+    if (origModel.lines.length) {
+      var selIdx = parseInt(trimLineEl.value, 10) || 0;
+      drawElevation(selIdx, slices[selIdx]);
+    } else {
+      elevWrap.classList.remove('show');
+    }
+
+    if (isTrimmed() || isSimplified()) {
+      var cutM = Math.max(0, st.origDist - st.dist);
+      var cut = fmtDist(cutM);
+      var parts = ['Keeping ' + fmtPts(st.keptPts) + ' of ' + fmtPts(st.origPts) + ' points'];
+      if (isTrimmed()) parts.push('<b>' + cut.v + ' ' + cut.u + ' trimmed</b>');
+      if (isSimplified()) parts.push('<b>' + simplifyVal.textContent + '</b>');
+      trimNoteEl.innerHTML = parts.join(' · ');
+    } else {
+      trimNoteEl.textContent = 'Drag sliders or use −/+ to trim ends; use Simplify to reduce point density.';
     }
   }
 
   function resetTrims() {
-    trims = getLines(origModel).map(function (ln) {
-      return { start: 0, end: ln.feat.points.length - 1 };
+    if (!origModel) return;
+    trims = origModel.lines.map(function (ln) {
+      return { start: 0, end: ln.points.length - 1 };
     });
+    simplifyStep = 0;
+    simplifySlider.value = '0';
     syncSliders();
-    refresh();
+    refresh(true);
   }
 
-  // ---- downloads ---------------------------------------------------------
+  function setUnits(u) {
+    units = u;
+    uMetricBtn.classList.toggle('active', u === 'metric');
+    uImperialBtn.classList.toggle('active', u === 'imperial');
+    if (origModel) refresh(false);
+    else unitFooter.textContent = (u === 'imperial' ? 'mi · ft' : 'km · m') + ' · WGS84';
+  }
+
+  // ---- downloads + MtnMkr handoff ---------------------------------------
 
   function saveBlob(text, mime, filename) {
     var blob = new Blob([text], { type: mime });
@@ -1133,22 +1899,92 @@
 
   function downloadKml() {
     if (!origModel) return;
-    saveBlob(buildKml(trimmedModel(), lastName),
-      'application/vnd.google-earth.kml+xml', lastName + '.kml');
+    var name = lastName + exportSuffix();
+    saveBlob(buildKml(name), 'application/vnd.google-earth.kml+xml', name + '.kml');
   }
 
   function downloadGpx() {
     if (!origModel) return;
-    var name = lastName + (isTrimmed() ? '-trimmed' : '');
-    saveBlob(buildGpx(trimmedModel(), name), 'application/gpx+xml', name + '.gpx');
+    var name = lastName + exportSuffix();
+    saveBlob(buildGpx(name), 'application/gpx+xml', name + '.gpx');
+  }
+
+  function openInMtnmkr() {
+    if (!origModel) return;
+    var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+    origModel.lines.forEach(function (ln, i) {
+      var sl = keptSlice(i);
+      var pts = slicePoints(ln, sl);
+      pts.forEach(function (p) {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lon < minLon) minLon = p.lon;
+        if (p.lon > maxLon) maxLon = p.lon;
+      });
+    });
+    origModel.waypoints.forEach(function (p) {
+      if (p.lat < minLat) minLat = p.lat;
+      if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lon < minLon) minLon = p.lon;
+      if (p.lon > maxLon) maxLon = p.lon;
+    });
+    if (!isFinite(minLat)) return;
+
+    var midLat = (minLat + maxLat) / 2;
+    var midLon = (minLon + maxLon) / 2;
+    var halfLatKm = haversine({ lat: minLat, lon: midLon }, { lat: maxLat, lon: midLon }) / 2000;
+    var halfLonKm = haversine({ lat: midLat, lon: minLon }, { lat: midLat, lon: maxLon }) / 2000;
+    var rawR = Math.max(halfLatKm, halfLonKm) * 1.3;
+    var radiusKm = Math.max(1.5, Math.min(12, Math.round(rawR * 10) / 10));
+
+    var name = lastName + exportSuffix();
+    var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+    var sameOrigin = isHttp && (
+      location.hostname === 'tgeddes.dev' ||
+      /(\/gpxkit(\/|$)|\/demos\/gpxkit\.html$)/.test(location.pathname)
+    );
+    var base = sameOrigin ? (location.origin + '/mtnmkr/') : 'https://tgeddes.dev/mtnmkr/';
+
+    var params = new URLSearchParams();
+    params.set('lat', midLat.toFixed(5));
+    params.set('lon', midLon.toFixed(5));
+    params.set('r', String(radiusKm));
+    params.set('name', lastName);
+
+    var transferred = false;
+    if (sameOrigin) {
+      try {
+        localStorage.setItem('gpxkit:handoff', JSON.stringify({
+          name: name + '.gpx',
+          gpx: buildGpx(name),
+          ts: Date.now()
+        }));
+        params.set('import', 'gpxkit');
+        transferred = true;
+      } catch (e) { /* storage unavailable; still open area */ }
+    }
+
+    window.open(base + '#' + params.toString(), '_blank', 'noopener');
+
+    if (!transferred) {
+      handoffHint.textContent = 'Opened the track area in MtnMkr. Download the GPX and drop it onto MtnMkr to drape the line.';
+      handoffHint.classList.add('show');
+    } else {
+      handoffHint.classList.remove('show');
+    }
   }
 
   function reset() {
     origModel = null;
     trims = [];
+    simplifyStep = 0;
     view = null;
+    proj = null;
+    svgRefs = null;
     fileEl.value = '';
     resultEl.classList.remove('show');
+    warnEl.classList.remove('show');
+    handoffHint.classList.remove('show');
     clearError();
     dropEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -1180,29 +2016,44 @@
     if (dt && dt.files && dt.files[0]) handleFile(dt.files[0]);
   });
 
-  // prevent the page from navigating if a file is dropped outside the zone
   window.addEventListener('dragover', function (e) { e.preventDefault(); });
   window.addEventListener('drop', function (e) { e.preventDefault(); });
 
   dlBtn.addEventListener('click', downloadKml);
   dlGpxBtn.addEventListener('click', downloadGpx);
+  mtnBtn.addEventListener('click', openInMtnmkr);
   resetBtn.addEventListener('click', reset);
 
-  trimLineEl.addEventListener('change', function () { syncSliders(); refresh(); });
-  trimStartEl.addEventListener('input', function () { onTrimInput('start'); });
-  trimEndEl.addEventListener('input', function () { onTrimInput('end'); });
+  uMetricBtn.addEventListener('click', function () { setUnits('metric'); });
+  uImperialBtn.addEventListener('click', function () { setUnits('imperial'); });
+
+  trimLineEl.addEventListener('change', function () { syncSliders(); refresh(true); });
+  trimStartEl.addEventListener('input', function () { setTrim('start', parseInt(trimStartEl.value, 10)); });
+  trimEndEl.addEventListener('input', function () { setTrim('end', parseInt(trimEndEl.value, 10)); });
+  trimStartEl.addEventListener('change', function () { refresh(true); });
+  trimEndEl.addEventListener('change', function () { refresh(true); });
   trimResetBtn.addEventListener('click', resetTrims);
+
+  document.getElementById('startMinus').addEventListener('click', function (e) { nudgeTrim('start', e.shiftKey ? -10 : -1); });
+  document.getElementById('startPlus').addEventListener('click', function (e) { nudgeTrim('start', e.shiftKey ? 10 : 1); });
+  document.getElementById('endMinus').addEventListener('click', function (e) { nudgeTrim('end', e.shiftKey ? -10 : -1); });
+  document.getElementById('endPlus').addEventListener('click', function (e) { nudgeTrim('end', e.shiftKey ? 10 : 1); });
+
+  simplifySlider.addEventListener('input', function () {
+    simplifyStep = parseInt(simplifySlider.value, 10) || 0;
+    refresh(false);
+  });
+  simplifySlider.addEventListener('change', function () { refresh(true); });
 
   // zoom buttons
   document.getElementById('zoomIn').addEventListener('click', function () { zoomBy(1.6); });
   document.getElementById('zoomOut').addEventListener('click', function () { zoomBy(1 / 1.6); });
   document.getElementById('zoomFit').addEventListener('click', function () { view = null; applyView(); });
-  // don't let a click on the buttons start a map drag
   document.querySelector('.zoom-ctl').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
 
   // wheel zoom, anchored on the cursor
   previewEl.addEventListener('wheel', function (e) {
-    if (!canvasEl.querySelector('svg')) return;
+    if (!svgRefs) return;
     e.preventDefault();
     var rect = canvasEl.getBoundingClientRect();
     zoomBy(e.deltaY < 0 ? 1.25 : 0.8, {

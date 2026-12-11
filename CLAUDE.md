@@ -9,10 +9,11 @@ step, no package manager, no framework, no server. There is nothing to install,
 build, lint, or test - open the file directly in a browser to run it
 (`open index.html` on macOS).
 
-It converts GPX tracks, routes, and waypoints to KML; trims points off either end
-of a track or route; and re-exports the trimmed result as GPX. An inline SVG
-preview renders the route with zoom, pan, and point markers, drawing the portion
-being cut as a faint dashed line. Distance and duration stats sit above the map.
+It parses GPX 1.1 and KML files; trims points off either end of a track or route
+(with fine-step `-/+` buttons); simplifies tracks via Ramer-Douglas-Peucker;
+renders an inline SVG map preview (zoom, pan, dashed cut preview) and a synced
+elevation profile; displays metric or imperial stats; exports lossless GPX (by
+pruning a clone of the original XML DOM) or KML; and links into MtnMkr.
 
 ## Conventions
 
@@ -21,7 +22,9 @@ being cut as a faint dashed line. Distance and duration stats sit above the map.
 - **No JS dependencies.** No `<script src>`, no CDN libraries, no npm. Google Fonts
   is the only external resource, and the app degrades cleanly without it.
 - **Local only.** Files are read through the drop zone and written back via blob
-  downloads. No localStorage, no network storage, no analytics.
+  downloads. No network storage, no analytics. The only `localStorage` write is
+  the ephemeral `gpxkit:handoff` key on same-origin "Open in MtnMkr" clicks,
+  which MtnMkr deletes immediately on read.
 - **The visual identity is deliberate.** Topo-map palette in `:root`: paper/ink
   neutrals, `--blaze` orange for the active route, `--contour` greens for terrain
   accents. Fraunces for display type, Geist for UI, Geist Mono for numbers and
@@ -29,20 +32,18 @@ being cut as a faint dashed line. Distance and duration stats sit above the map.
 
 ## Code layout
 
-`index.html` is one `<style>` block (header, drop zone, result) followed by one
-`<script>` split into labelled sections:
+`index.html` is one `<style>` block (header, drop zone, result, elevation profile,
+trimmer) followed by one `<script>` split into labelled sections:
 
-- **helpers** - XML traversal (`findAll`, `childText`), `haversine`, `escapeXml`
-- **parse GPX -> model** - `parseGpx` returns `{ waypoints, tracks, routes }`
-- **build KML / build GPX** - `buildKml` and `buildGpx` serialize the model out
-- **trimming** - `trimmedModel` and `isTrimmed` apply the start/end offsets
-- **stats + preview** - distance/duration formatting, and `drawPreview` for the SVG map
+- **helpers** - XML traversal (`findAll`, `childText`), `strictNum`/`validCoord`, `haversine`, `indexLine` (precomputed cumulative distance & elevation arrays)
+- **parse GPX / KML -> model** - `parseFileText`, `parseGpx` (retains source XML DOM + `rawIdx`), `parseKml`
+- **trimming + RDP simplification** - `rdpIndices`, `keptSlice`, `isTrimmed`, `isSimplified`
+- **build KML / build GPX** - `buildKml` (omits elevation when missing), `buildGpxFromDom` (lossless GPX DOM pruning), `buildGpxFresh` (strict GPX 1.1 order fallback for KML input)
+- **stats & formatting** - O(1) prefix-sum stats, metric/imperial formatters
+- **SVG preview** - `initPreview` (persistent SVG layers) and `updatePreview` (fast path/dot updates with preview decimation)
+- **elevation profile** - `drawElevation` synced to trim handles
 - **zoom / pan** - `applyView`, `zoomBy`
-- **flow / trim UI / downloads / events** - file handling, sliders, blob saves, listeners
-
-The parsed model is the single source of truth. The preview, the stats, and both
-exporters all derive from it, so a change in parsing propagates everywhere - which
-also means a parsing change needs checking against all three.
+- **flow / trim + simplify UI / downloads + MtnMkr handoff / events**
 
 ## History
 
